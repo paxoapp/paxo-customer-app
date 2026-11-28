@@ -4488,10 +4488,6 @@ export default function App() {
                   key={p.id}
                   className={`rounded-2xl p-4 flex items-start justify-between gap-4 bg-surface border shadow-card motion-ease ${
                     isPackageFeatured(p) ? "border-amber/60" : "border-white/10"
-                  } ${
-                    form.package_id && form.package_id !== p.id && selectedVenue.venue_packages.some((x) => x.id === form.package_id)
-                      ? "opacity-60 hover:opacity-100 focus-within:opacity-100"
-                      : ""
                   }`}
                 >
                   <div>
