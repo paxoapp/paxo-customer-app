@@ -725,7 +725,7 @@ function Modal({ title, onClose, children, className = "" }) {
   }, [onClose]);
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="modal-backdrop motion-fade-in fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -1248,7 +1248,7 @@ function VenueFullMenu({ venue }) {
       </button>
 
       {expanded && (
-        <div className="border-t border-white/10">
+        <div className="border-t border-white/10 motion-sheet-in">
           <p className="text-sm text-haze px-4 pt-3">
             Everything this venue serves. Package-specific choices and quotas are shown on each
             package's “Drinks Included”.
@@ -1267,7 +1267,7 @@ function VenueFullMenu({ venue }) {
                     key={k}
                     type="button"
                     onClick={() => setTab(k)}
-                    className={`flex-1 text-sm font-medium py-2.5 transition-colors ${
+                    className={`flex-1 text-sm font-medium py-2.5 motion-ease ${
                       tab === k
                         ? "text-amber border-b-2 border-amber"
                         : "text-haze hover:text-ink border-b-2 border-transparent"
@@ -4152,7 +4152,7 @@ export default function App() {
 
             <div className="flex flex-wrap items-center gap-2 mb-6">
               <button
-                className={`text-sm px-3 py-1.5 rounded-full border transition-colors ${
+                className={`text-sm px-3 py-1.5 rounded-full border motion-ease ${
                   selectedCity === null ? "bg-ink text-[#170D0B] border-ink" : "border-white/15 text-haze hover:text-ink"
                 }`}
                 onClick={() => setSelectedCity(null)}
@@ -4164,7 +4164,7 @@ export default function App() {
                 return (
                   <button
                     key={c}
-                    className={`text-sm px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1.5 ${
+                    className={`text-sm px-3 py-1.5 rounded-full border motion-ease flex items-center gap-1.5 ${
                       selectedCity === c ? "bg-ink text-[#170D0B] border-ink" : "border-white/15 text-haze hover:text-ink"
                     }`}
                     onClick={() => setSelectedCity(c)}
@@ -4240,7 +4240,7 @@ export default function App() {
                   return (
                   <div
                     key={v.id}
-                    className="group rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer hover:border-amber/50 transition-colors shadow-card"
+                    className="group rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer hover:border-amber/50 motion-ease shadow-card"
                     onClick={() => openVenue(v)}
                   >
                     <div className="relative h-44 bg-gradient-to-br from-surface to-[#2A1512]">
@@ -4331,7 +4331,7 @@ export default function App() {
                       </div>
                       <button
                         type="button"
-                        className="mt-4 w-full bg-amber text-[#170D0B] text-sm font-semibold py-2.5 rounded-xl hover:brightness-110 transition"
+                        className="mt-4 w-full bg-amber text-[#170D0B] text-sm font-semibold py-2.5 rounded-xl hover:brightness-110 motion-press"
                         onClick={(e) => {
                           e.stopPropagation();
                           openVenue(v);
@@ -4486,8 +4486,12 @@ export default function App() {
                 .map((p) => (
                 <div
                   key={p.id}
-                  className={`rounded-2xl p-4 flex items-start justify-between gap-4 bg-surface border shadow-card ${
+                  className={`rounded-2xl p-4 flex items-start justify-between gap-4 bg-surface border shadow-card motion-ease ${
                     isPackageFeatured(p) ? "border-amber/60" : "border-white/10"
+                  } ${
+                    form.package_id && form.package_id !== p.id && selectedVenue.venue_packages.some((x) => x.id === form.package_id)
+                      ? "opacity-60 hover:opacity-100 focus-within:opacity-100"
+                      : ""
                   }`}
                 >
                   <div>
@@ -4595,7 +4599,7 @@ export default function App() {
                     <PriceNote pkg={p} city={selectedVenue.city} className="text-xs text-haze/70 -mt-1" />
                     <button
                       disabled={selectedVenue.on_hold}
-                      className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100"
+                      className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl hover:brightness-110 motion-press disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100"
                       onClick={() => selectPackage(p)}
                     >
                       Select package
@@ -4941,7 +4945,7 @@ export default function App() {
 
               <button
                 disabled={submitLoading || (termsPreview?.booking_case === "late" && !lateAckCreate)}
-                className="bg-amber text-[#170D0B] font-semibold rounded-xl px-4 py-2.5 text-sm disabled:opacity-50 hover:brightness-110 transition"
+                className="bg-amber text-[#170D0B] font-semibold rounded-xl px-4 py-2.5 text-sm disabled:opacity-50 hover:brightness-110 motion-press"
               >
                 {submitLoading ? "Submitting…" : "Submit request"}
               </button>
@@ -4952,10 +4956,10 @@ export default function App() {
         {screen === "request" && submitted && (
           <div className="max-w-lg">
             <div className="bg-surface border border-white/10 rounded-2xl p-6 text-center shadow-card">
-              <h2 className="font-display text-2xl font-bold text-ink mb-2">
+              <h2 className="font-display text-2xl font-bold text-ink mb-2 motion-pop-in">
                 {submitted.partner_response_deadline ? "You're in!" : "Request locked in!"}
               </h2>
-              <p className="text-haze text-sm mb-4">
+              <p className="text-haze text-sm mb-4 motion-fade-in-late">
                 {submitted.partner_response_deadline ? (
                   <>
                     {selectedVenue.name} typically responds within{" "}
@@ -5007,7 +5011,7 @@ export default function App() {
                   key={t}
                   type="button"
                   onClick={() => setBookingsTab(t)}
-                  className={`text-sm px-3 py-1.5 rounded-full border capitalize transition-colors ${
+                  className={`text-sm px-3 py-1.5 rounded-full border capitalize motion-ease ${
                     bookingsTab === t
                       ? "bg-ink text-[#170D0B] border-ink"
                       : "border-white/15 text-haze hover:text-ink"
@@ -5189,7 +5193,7 @@ export default function App() {
                                     type="button"
                                     disabled={!!disclosureBusy}
                                     onClick={() => respondToDisclosure(b, "approved")}
-                                    className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-50 hover:brightness-110 transition"
+                                    className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-50 hover:brightness-110 motion-press"
                                   >
                                     {disclosureBusy === `${b.id}:approved`
                                       ? "Saving…"
@@ -5331,7 +5335,7 @@ export default function App() {
                                   type="button"
                                   disabled={payingBookingId === b.id}
                                   onClick={() => setPayAckId(payAckId === b.id ? null : b.id)}
-                                  className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-50 hover:brightness-110 transition"
+                                  className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-50 hover:brightness-110 motion-press"
                                 >
                                   {`Pay ${pct}% now — ${inr(b.deposit_amount)}`}
                                 </button>
@@ -5385,7 +5389,7 @@ export default function App() {
                                           !normalizeIndianMobile(payMobile[b.id]))
                                       }
                                       onClick={() => startPayment(b, "deposit")}
-                                      className="mt-2 bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-50 hover:brightness-110 transition"
+                                      className="mt-2 bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-50 hover:brightness-110 motion-press"
                                     >
                                       {payingBookingId === b.id ? "Opening…" : `I understand — pay ${pct}% now`}
                                     </button>
