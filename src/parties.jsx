@@ -263,7 +263,7 @@ function BalanceBox({ mine, busy, onPay, error }) {
         </p>
       )}
       {mine.can_pay_balance ? (
-        <button type="button" onClick={onPay} disabled={busy} className="mt-3 rounded-full bg-amber text-[#170D0B] font-semibold px-5 py-2 disabled:opacity-60" data-testid="party-pay-balance">
+        <button type="button" onClick={onPay} disabled={busy} className="mt-3 rounded-full bg-amber text-[#170D0B] font-semibold px-5 py-2 disabled:opacity-60 motion-press" data-testid="party-pay-balance">
           {busy ? "Opening payment…" : `Pay balance ${inr2(due)}`}
         </button>
       ) : (
@@ -558,7 +558,7 @@ function JoinBox({ party, mine, api, onNeedLogin, onChanged }) {
         type="button"
         onClick={pay}
         disabled={!canPay}
-        className="mt-4 rounded-full bg-amber text-[#170D0B] font-semibold px-6 py-2.5 disabled:opacity-50"
+        className="mt-4 rounded-full bg-amber text-[#170D0B] font-semibold px-6 py-2.5 disabled:opacity-50 motion-press"
         data-testid="party-pay"
       >
         {busy ? "Opening payment…" : quote ? `Pay ${inr2(payNow)}` : "Pay"}
@@ -844,7 +844,7 @@ export function PartyBookingsSection({ api, onOpenParty, refreshKey }) {
                     <div className="mt-2">
                       <p className="text-ink">Balance: <span className="font-semibold text-amber">{inr2(due)}</span>{b.balance_due_by ? <span className="text-haze"> · pay by {fmtCloses(b.balance_due_by)}</span> : null}</p>
                       {b.can_pay_balance && (
-                        <button type="button" onClick={() => payBalance(it)} disabled={busyId === it.party_id} className="mt-2 rounded-full bg-amber text-[#170D0B] font-semibold px-5 py-2 disabled:opacity-60" data-testid={`party-pay-balance-${it.party_id}`}>
+                        <button type="button" onClick={() => payBalance(it)} disabled={busyId === it.party_id} className="mt-2 rounded-full bg-amber text-[#170D0B] font-semibold px-5 py-2 disabled:opacity-60 motion-press" data-testid={`party-pay-balance-${it.party_id}`}>
                           {busyId === it.party_id ? "Opening payment…" : `Pay balance ${inr2(due)}`}
                         </button>
                       )}

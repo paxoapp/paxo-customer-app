@@ -37,6 +37,104 @@
   }
 }
 
+/* Motion: one shared timing for every hover/press/enter effect below.
+   Only transform and opacity animate. Everything here is screen-only and is
+   switched off for visitors who ask for reduced motion (block at the end). */
+:root {
+  --motion-duration: 200ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Shared transition for hover and tap states (replaces transition / transition-colors where used). */
+.motion-ease,
+.motion-press {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow,
+    transform, filter;
+  transition-duration: var(--motion-duration);
+  transition-timing-function: var(--motion-ease);
+}
+/* Primary buttons: slight press-in while held. Disabled buttons never move.
+   The invisible ::before keeps the tap area at full size while the button is
+   scaled down, so a press that starts near the edge still counts as a click. */
+.motion-press {
+  position: relative;
+}
+.motion-press::before {
+  content: "";
+  position: absolute;
+  inset: -3px -2%;
+}
+.motion-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@keyframes motionFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Slide up and settle, overshooting by 3px. */
+@keyframes motionSheetIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Scale 0.6 -> 1 with a small overshoot. */
+@keyframes motionPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media screen {
+  .motion-fade-in {
+    animation: motionFadeIn var(--motion-duration) var(--motion-ease) both;
+  }
+  .motion-sheet-in {
+    animation: motionSheetIn 250ms var(--motion-ease) both;
+  }
+  .motion-pop-in {
+    animation: motionPopIn 300ms var(--motion-ease) both;
+  }
+  /* Text that follows a pop-in: fades in just after it. */
+  .motion-fade-in-late {
+    animation: motionFadeIn var(--motion-duration) var(--motion-ease) 150ms both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-ease,
+  .motion-press {
+    transition: none;
+  }
+  .motion-press:active:not(:disabled) {
+    transform: none;
+  }
+  .motion-fade-in,
+  .motion-sheet-in,
+  .motion-pop-in,
+  .motion-fade-in-late {
+    animation: none;
+  }
+}
+
 /* Receipt on-screen preview: the scroll area sits directly against the white
    receipt card, where a default OS scrollbar reads as broken chrome. Give it a
    thin, amber-tinted scrollbar that matches the app. Scoped to the receipt
