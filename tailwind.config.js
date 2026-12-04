@@ -24,7 +24,6 @@ export default {
         },
       },
       fontFamily: {
-        cg: ['"Cormorant Garamond"', "Georgia", "serif"],
         display: ['"Space Grotesk"', "ui-sans-serif", "system-ui", "sans-serif"],
         sans: [
           "Inter",

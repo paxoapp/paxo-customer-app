@@ -4050,7 +4050,7 @@ export default function App() {
         <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
           {isHome ? (
             <div className="cursor-pointer" onClick={() => setScreen("browse")}>
-              <span className="font-cg text-[28px] font-semibold tracking-[0.32em] text-cg-ink">PAXO</span>
+              <span className="font-display text-2xl font-semibold tracking-[0.3em] text-cg-ink">PAXO</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 cursor-pointer" onClick={() => setScreen("browse")}>
@@ -4220,7 +4220,7 @@ export default function App() {
 
             <div className="max-w-5xl mx-auto px-5 pt-14 pb-16">
             <div id="venue-list" className="scroll-mt-6">
-              <h2 className="font-cg font-semibold text-4xl sm:text-5xl text-cg-ink mb-2">Choose a venue</h2>
+              <h2 className="font-display font-semibold text-3xl sm:text-4xl text-cg-ink mb-2">Choose a venue</h2>
               <p className="text-cg-muted text-[15px] mb-6">Restaurants, cafés, bars, lounges and clubs — ready for your celebration.</p>
             </div>
 
@@ -4285,7 +4285,7 @@ export default function App() {
 
             {selectedCity && COMING_SOON_CITIES.includes(selectedCity) ? (
               <div className="rounded-2xl border border-cg-line bg-cg-card p-8 text-center">
-                <p className="font-cg text-3xl font-semibold text-cg-ink mb-2">
+                <p className="font-display text-2xl font-semibold text-cg-ink mb-2">
                   Coming soon to {selectedCity}
                 </p>
                 <p className="text-cg-muted text-sm max-w-md mx-auto mb-5">
@@ -4328,7 +4328,7 @@ export default function App() {
                         className="w-full h-full object-cover"
                       />
                       {v.is_verified && (
-                        <span className="absolute top-3 left-3 text-[10px] font-semibold text-cg-golddark bg-[#1b1713]/85 border border-cg-golddark/50 rounded px-2 py-0.5">
+                        <span className="absolute top-3 left-3 text-[10px] font-semibold text-emerald-300 bg-[#1b1713]/85 border border-emerald-400/60 rounded px-2 py-0.5">
                           ✓ Verified
                         </span>
                       )}
@@ -4355,7 +4355,7 @@ export default function App() {
                       )}
                     </div>
                     <div className="p-4 flex flex-col flex-1">
-                      <h3 className="font-cg text-[26px] font-semibold text-cg-ink leading-tight">{v.name}</h3>
+                      <h3 className="font-display text-[21px] font-semibold text-cg-ink leading-tight">{v.name}</h3>
                       <div className="flex items-center gap-2 mt-0.5">
                         <p className="text-[13px] text-cg-muted">
                           {v.area ? `${v.area}, ` : ""}
@@ -4538,7 +4538,7 @@ export default function App() {
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h1 className="font-display text-3xl font-bold">{selectedVenue.name}</h1>
               {selectedVenue.is_verified && (
-                <span className="text-xs font-semibold text-amber bg-amber/10 border border-amber/30 rounded px-2 py-0.5">
+                <span className="text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/40 rounded px-2 py-0.5">
                   ✓ Verified
                 </span>
               )}

@@ -13,7 +13,7 @@ import {
 // Plain, visible content below the venue list on the home page. Same words as the crawlable block and the FAQ
 // structured data (all three come from homeContent.js). Static: no animation, no data loading.
 export default function HomeSeoSection() {
-  const h2 = "font-cg text-3xl sm:text-4xl font-semibold text-cg-ink mb-3";
+  const h2 = "font-display text-2xl sm:text-3xl font-semibold text-cg-ink mb-3";
   const body = "text-[16px] leading-relaxed text-cg-muted";
   const link = "text-cg-goldtext font-medium underline underline-offset-2 hover:text-cg-ink";
   return (
@@ -58,7 +58,7 @@ export default function HomeSeoSection() {
       <div className="flex flex-col gap-5 mb-4">
         {HOME_FAQ.map((f) => (
           <div key={f.q}>
-            <h3 className="font-cg text-2xl font-semibold text-cg-ink mb-1">{f.q}</h3>
+            <h3 className="font-display text-lg sm:text-xl font-semibold text-cg-ink mb-1">{f.q}</h3>
             <p className={body}>{f.a}</p>
           </div>
         ))}
