@@ -1089,7 +1089,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
 
   const SectionHeader = ({ icon: Icon, children }) => (
     <h3 className="font-display text-base font-semibold text-ink mb-2.5 flex items-center gap-2">
-      <span className="w-6 h-6 rounded-lg bg-amber/10 text-amber flex items-center justify-center shrink-0">
+      <span className="w-7 h-7 rounded-lg bg-amber/20 text-amber flex items-center justify-center shrink-0">
         <Icon size={14} strokeWidth={2.5} />
       </span>
       {children}
@@ -1140,7 +1140,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
             {pkg.inclusions.map((inc, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 text-xs rounded-full pl-1.5 pr-2.5 py-1 bg-white/5 border border-white/10 text-haze"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full pl-2 pr-3 py-1.5 bg-amber/10 border border-amber/40 text-ink"
               >
                 <Check size={12} className="text-emerald-400 shrink-0" strokeWidth={3} />
                 {inc}
@@ -1252,10 +1252,10 @@ function VenueFullMenu({ venue }) {
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left bg-amber/10 border border-amber/30"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left bg-amber border border-amber"
       >
-        <span className="font-display text-[1rem] leading-6 font-semibold text-amber">View full menu</span>
-        <span aria-hidden className="text-lg leading-none text-amber w-5 text-center shrink-0">
+        <span className="font-display text-[1.05rem] leading-6 font-semibold text-[#170D0B]">View full menu</span>
+        <span aria-hidden className="text-xl leading-none font-semibold text-[#170D0B] w-5 text-center shrink-0">
           {expanded ? "−" : "+"}
         </span>
       </button>
@@ -4312,7 +4312,7 @@ export default function App() {
                         className="w-full h-full object-cover"
                       />
                       {v.is_verified && (
-                        <span className="absolute top-3 left-3 text-xs font-bold text-white bg-[#15803d] ring-2 ring-white rounded-md px-2.5 py-1 shadow-md">
+                        <span className="absolute top-3 left-3 text-xs font-bold text-white bg-[#15803d] rounded-md px-2.5 py-1 shadow-md">
                           ✓ Verified
                         </span>
                       )}
@@ -4522,7 +4522,7 @@ export default function App() {
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h1 className="font-display text-3xl font-bold">{selectedVenue.name}</h1>
               {selectedVenue.is_verified && (
-                <span className="text-xs font-bold text-white bg-[#15803d] ring-1 ring-white/70 rounded-md px-2.5 py-1">
+                <span className="text-xs font-bold text-white bg-[#15803d] rounded-md px-2.5 py-1">
                   ✓ Verified
                 </span>
               )}
