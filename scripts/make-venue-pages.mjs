@@ -265,6 +265,43 @@ ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ""}
   return h;
 }
 
+// Extra, venue-specific words for two venues in the same building, so their pages are not near-duplicates.
+// Only these slugs are affected; every other venue page is generated exactly as before.
+const VENUE_SEO = {
+  "the-sky-high-noida": {
+    title: "The Sky High, Sector 98, Noida – Rooftop Party Packages",
+    desc: (from) => `The Sky High in Sector 98, Noida: rooftop dining and nightlife with city views, live music, DJ nights and karaoke. Unlimited food & drinks packages from ${from} per person.`,
+    about: [
+      "The Sky High is a rooftop dining and nightlife venue on the 5th floor of Skymark One in Sector 98, Noida. It has panoramic city views, multi-cuisine food, signature cocktails, and spacious indoor and outdoor seating.",
+      "The venue hosts live music, DJ nights and karaoke, so it suits groups who want a lively evening out. It can host up to 220 guests, and each package here needs a minimum of 20 guests.",
+    ],
+    faq: [
+      ["What is The Sky High like?", "It is a rooftop dining and nightlife venue with panoramic city views, indoor and outdoor seating, live music, DJ nights and karaoke."],
+      ["How many guests can The Sky High host?", "Up to 220 guests. Each package needs a minimum of 20 guests."],
+      ["Where is The Sky High?", "On the 5th floor of Skymark One, Sector 98, Noida."],
+    ],
+    alsoName: "Limitless Luxe",
+    alsoSlug: "limitless-luxe-noida",
+    alsoRest: " is on the same floor of the same building. It is a restaurant and bar for up to 350 guests.",
+  },
+  "limitless-luxe-noida": {
+    title: "Limitless Luxe, Sector 98, Noida – Party Packages for up to 350 Guests",
+    desc: (from) => `Limitless Luxe in Sector 98, Noida: a restaurant and bar with signature cocktails and a wide whisky, gin, vodka and wine list, with space for up to 350 guests. Unlimited food & drinks packages from ${from} per person.`,
+    about: [
+      "Limitless Luxe is a restaurant and bar on the 5th floor of Skymark One in Sector 98, Noida. It serves signature cocktails and has a wide whisky, gin, vodka and wine list.",
+      "With space for up to 350 guests, it can host large groups, such as a company party or a big celebration. Each package here needs a minimum of 20 guests, and every package lists its liquor brands.",
+    ],
+    faq: [
+      ["What is Limitless Luxe like?", "It is a restaurant and bar with signature cocktails and a wide whisky, gin, vodka and wine list."],
+      ["How many guests can Limitless Luxe host?", "Up to 350 guests. Each package needs a minimum of 20 guests."],
+      ["Where is Limitless Luxe?", "On the 5th floor of Skymark One, Sector 98, Noida."],
+    ],
+    alsoName: "The Sky High",
+    alsoSlug: "the-sky-high-noida",
+    alsoRest: " is on the same floor of the same building. It is a rooftop dining and nightlife venue for up to 220 guests.",
+  },
+};
+
 function venuePage(v, slug) {
   const path = `/venues/${slug}/`;
   const pkgs = [...v.venue_packages].sort((a, b) => effectivePrice(a) - effectivePrice(b));
@@ -329,7 +366,23 @@ function venuePage(v, slug) {
     },
   };
 
-  let body = head({ title, desc, path, image: ogImage(v), jsonld });
+  const seo = VENUE_SEO[slug];
+  let body = head({
+    title: seo ? seo.title : title,
+    desc: seo ? seo.desc(inr(from)) : desc,
+    path,
+    image: ogImage(v),
+    jsonld: seo
+      ? [
+          jsonld,
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: seo.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+          },
+        ]
+      : jsonld,
+  });
   body += `<main>
 <h1>${esc(v.name)}</h1>
 <p class="sub">${esc([v.venue_type, place].filter(Boolean).join(" · "))}</p>
@@ -342,11 +395,17 @@ ${v.description ? `<p class="muted">${esc(v.description)}</p>` : ""}
 <a class="btn gold" href="${esc(waLink(`Hi PAXO, I'd like to book a party package at ${v.name}, ${place}.`))}">Book on WhatsApp ${WHATSAPP_LABEL}</a>
 <a class="btn ghost" href="${esc(appLink)}">Book in the PAXO app</a>
 </div>
-<h2>Packages at ${esc(v.name)}</h2>
+${seo ? `<h2>About ${esc(v.name)}</h2>
+${seo.about.map((t) => `<p>${esc(t)}</p>`).join("\n")}
+` : ""}<h2>Packages at ${esc(v.name)}</h2>
 ${pkgs.map((p) => packageHtml(v, p)).join("\n")}
 <h2>How to book</h2>
 <p class="muted">Message PAXO on WhatsApp at <a href="${esc(waLink(`Hi PAXO, I'd like to book at ${v.name}, ${place}.`))}">${WHATSAPP_LABEL}</a> with your date, time, number of guests and package, or book directly in the <a href="${esc(appLink)}">PAXO app</a>. Prices are per person; menus and brands are as listed by the venue and may change with availability.</p>
-<p><a href="/venues/">See all PAXO venues in Delhi, Gurugram and Noida</a></p>
+${seo ? `<h2>Frequently asked questions</h2>
+<div class="faq">${seo.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}</div>
+<h2>Also in Skymark One</h2>
+<p><a href="/venues/${seo.alsoSlug}/">${esc(seo.alsoName)}</a>${esc(seo.alsoRest)}</p>
+` : ""}<p><a href="/venues/">See all PAXO venues in Delhi, Gurugram and Noida</a></p>
 </main>
 `;
   return body + footer;
