@@ -22,6 +22,7 @@ import { normalizeIndianMobile, MOBILE_ERROR } from "./phone.js";
 import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCashfree } from "./parties";
 import { useOfferFeed, applyOffer, venueBestOffer, isOfferRefusal, OFFER_ENDED_NOTICE } from "./offers";
 import { OfferTag, OfferNote } from "./offerUi";
+import HomeSeoSection from "./HomeSeoSection";
 
 // "Find us elsewhere" — understated icon links, not a CTA. Colour is set by
 // the caller via `linkClass` so each surface keeps its own theme.
@@ -4409,6 +4410,7 @@ export default function App() {
                 )}
               </div>
             )}
+            <HomeSeoSection />
           </div>
         )}
 

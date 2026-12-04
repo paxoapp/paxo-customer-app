@@ -452,7 +452,7 @@ const FAQ = {
   minGuests: (topic) => [`What is the minimum group size for ${topic}?`, "The minimum is 10 to 20 guests, depending on the venue. Each venue's minimum is shown in the table on this page."],
   dj: () => ["Is a DJ included?", "Yes, a DJ is included at most venues."],
   book: () => ["How do I book?", `Book on PAXO's official WhatsApp at ${WHATSAPP_LABEL}. You get an official receipt for your booking.`],
-  deposit: () => ["How much do I pay to confirm the booking?", "A 20% deposit confirms bookings of up to 100 guests. The balance is paid at the venue."],
+  deposit: () => ["How much do I pay to confirm the booking?", "The deposit is 20% when your event is more than 72 hours (3 days) away, and 50% when it is 72 hours or less away. The balance is paid at the venue."],
   brands: (q = "Which liquor brands are served?") => [q, "Liquor brands are as per availability at the venue."],
 };
 
@@ -647,7 +647,7 @@ ${rows
   }
   body += `
 <h2>How to book</h2>
-<p class="muted">Message PAXO on WhatsApp at <a href="${esc(waLink(waText))}">${WHATSAPP_LABEL}</a> with your date, number of guests and the package you like. A 20% deposit confirms bookings of up to 100 guests, the balance is paid at the venue, and you get an official receipt. You can also open any venue above to see its photos and full menu.</p>
+<p class="muted">Message PAXO on WhatsApp at <a href="${esc(waLink(waText))}">${WHATSAPP_LABEL}</a> with your date, number of guests and the package you like. A deposit confirms your booking: 20% when your event is more than 72 hours (3 days) away, and 50% when it is 72 hours or less away. The balance is paid at the venue, and you get an official receipt. You can also open any venue above to see its photos and full menu.</p>
 <h2>Frequently asked questions</h2>
 <div class="faq">${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}</div>
 <h2>Related searches</h2>
