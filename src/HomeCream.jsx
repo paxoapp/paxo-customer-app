@@ -51,7 +51,7 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
       <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
         <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#e3c585] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
         <h1 style={SHADOW} className="font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl text-white">
-          Book the night. One price per head.
+          Book the venue without a wait
         </h1>
         <p style={SHADOW} className="mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium text-white max-w-xl leading-relaxed">
           Unlimited food and drinks packages at restaurants, bars and lounges across Delhi NCR.
