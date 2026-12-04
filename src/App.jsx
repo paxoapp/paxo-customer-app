@@ -4328,7 +4328,7 @@ export default function App() {
                         className="w-full h-full object-cover"
                       />
                       {v.is_verified && (
-                        <span className="absolute top-3 left-3 text-[10px] font-semibold text-white bg-[#15803d] border border-[#15803d] rounded px-2 py-0.5">
+                        <span className="absolute top-3 left-3 text-xs font-bold text-white bg-[#15803d] ring-2 ring-white rounded-md px-2.5 py-1 shadow-md">
                           ✓ Verified
                         </span>
                       )}
@@ -4382,7 +4382,7 @@ export default function App() {
                         )}
                         {(() => {
                           const best = venueBestOffer(v, offerFeed.state, offerFeed.nowMs);
-                          return best ? <OfferTag percent={best.percent} endsAtMs={best.endsAtMs} nowMs={offerFeed.nowMs} /> : null;
+                          return best ? <OfferTag percent={best.percent} endsAtMs={best.endsAtMs} nowMs={offerFeed.nowMs} variant="cream" /> : null;
                         })()}
                         {reviewCount > 0 && (
                           <p className="text-xs text-cg-muted">
@@ -4538,7 +4538,7 @@ export default function App() {
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h1 className="font-display text-3xl font-bold">{selectedVenue.name}</h1>
               {selectedVenue.is_verified && (
-                <span className="text-xs font-semibold text-white bg-[#15803d] border border-[#15803d] rounded px-2 py-0.5">
+                <span className="text-xs font-bold text-white bg-[#15803d] ring-1 ring-white/70 rounded-md px-2.5 py-1">
                   ✓ Verified
                 </span>
               )}
