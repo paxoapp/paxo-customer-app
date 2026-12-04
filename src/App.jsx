@@ -3682,7 +3682,7 @@ export default function App() {
   // Header link style: today's on every page, small uppercase over the hero on the home page.
   const navCls = (active, extra = "") =>
     isHome
-      ? `${extra} text-[11px] uppercase tracking-[0.18em] transition-colors ${active ? "text-white" : "text-white/75 hover:text-white"}`
+      ? `${extra} text-[11px] uppercase tracking-[0.18em] transition-colors ${active ? "text-cg-ink font-semibold" : "text-cg-muted hover:text-cg-ink"}`
       : `${extra} transition-colors ${active ? "text-ink" : "text-haze hover:text-ink"}`;
   const bookVenueBtn = isHome && (
     <button
@@ -4043,14 +4043,14 @@ export default function App() {
       <header
         className={
           isHome
-            ? "absolute inset-x-0 top-0 z-30"
+            ? "bg-cg-bg/95 backdrop-blur border-b border-cg-line sticky top-0 z-30"
             : "bg-black/90 backdrop-blur border-b border-white/10 sticky top-0 z-30"
         }
       >
         <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
           {isHome ? (
             <div className="cursor-pointer" onClick={() => setScreen("browse")}>
-              <span className="font-cg text-[28px] font-semibold tracking-[0.32em] text-[#f8f5ee]">PAXO</span>
+              <span className="font-cg text-[28px] font-semibold tracking-[0.32em] text-cg-ink">PAXO</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 cursor-pointer" onClick={() => setScreen("browse")}>
@@ -4091,7 +4091,7 @@ export default function App() {
               </div>
               {bookVenueBtn}
               <button
-                className="w-8 h-8 rounded-full bg-white/10 text-ink font-semibold flex items-center justify-center text-xs border border-white/15 overflow-hidden shrink-0"
+                className={`w-8 h-8 rounded-full font-semibold flex items-center justify-center text-xs overflow-hidden shrink-0 ${isHome ? "bg-cg-card text-cg-ink border border-cg-line" : "bg-white/10 text-ink border border-white/15"}`}
                 onClick={() => setMenuOpen((v) => !v)}
               >
                 {profile?.avatar_url ? (
@@ -4152,7 +4152,7 @@ export default function App() {
               )}
               <a
                 href="https://partner.mypaxo.in"
-                className={`text-xs transition-colors ${isHome ? "hidden md:inline text-white/60 hover:text-white" : "text-haze/60 hover:text-haze"}`}
+                className={`text-xs transition-colors ${isHome ? "hidden md:inline text-cg-muted hover:text-cg-ink" : "text-haze/60 hover:text-haze"}`}
               >
                 Become a Partner
               </a>
@@ -4160,7 +4160,7 @@ export default function App() {
               <button
                 className={
                   isHome
-                    ? "border border-[#f8f5ee]/60 text-[#f8f5ee] text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full"
+                    ? "border border-cg-ink/40 text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full"
                     : "bg-amber text-[#170D0B] text-sm font-semibold px-4 py-1.5 rounded-full"
                 }
                 onClick={() => setScreen("auth")}
@@ -4209,10 +4209,10 @@ export default function App() {
               onOpenFeatured={() => featuredVenue && openVenue(featuredVenue)}
               onImgError={hideBrokenImg}
               onImgLoad={restoreImg}
+              onSkip={() => setHeroIndex((i) => i + 1)}
             />
             {venues.length > 0 && (
               <HomeStats
-                venueCount={venues.length}
                 cityCount={liveCityCount}
                 lowestPrice={lowestLivePrice != null ? inr(lowestLivePrice) : ""}
               />
