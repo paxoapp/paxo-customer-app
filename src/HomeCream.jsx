@@ -7,7 +7,17 @@ import { whatsappLink } from "./whatsapp";
 export const CG_HEADING = "font-cg font-semibold text-cg-ink";
 const SHADOW = { textShadow: "0 2px 14px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)" };
 const GOLD_BTN =
-  "inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full hover:brightness-105 motion-press";
+  "cg-focus inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full hover:brightness-105 motion-press";
+
+// Small gold label + short rule above a section heading.
+export function Eyebrow({ children, dark }) {
+  return (
+    <div className="mb-3">
+      <p className={`text-[11px] font-medium uppercase tracking-[0.28em] ${dark ? "text-[#d9b868]" : "text-cg-goldtext"}`}>{children}</p>
+      <span className={`block w-10 h-px mt-2 ${dark ? "bg-[#d9b868]" : "bg-cg-gold"}`} />
+    </div>
+  );
+}
 
 export function scrollToVenues() {
   document.getElementById("venue-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -42,12 +52,13 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
           alt=""
           onError={onImgError}
           onLoad={handleLoad}
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          decoding="async"
+          className="cg-fade absolute inset-0 w-full h-full object-cover object-center"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1b1713]/80 via-[#1b1713]/55 to-[#1b1713]/90" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1b1713]/65 via-[#1b1713]/30 to-[#1b1713]/80" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#1b1713]/85 via-[#1b1713]/45 to-transparent" />
-      <div className="absolute inset-0 bg-[#1b1713]/35 sm:hidden" />
+      <div className="absolute inset-0 bg-[#1b1713]/30 sm:hidden" />
       <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
         <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#e3c585] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
         <h1 style={SHADOW} className="font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl text-white">
@@ -95,10 +106,11 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
 }
 
 // Cream card overlapping the bottom of the hero. Every number is computed from the live venue list.
-export function HomeStats({ cityCount, lowestPrice }) {
+export function HomeStats({ cityCount, lowestPrice, rating, reviewCount }) {
   const items = [
     { value: String(cityCount), label: cityCount === 1 ? "City" : "Cities" },
     ...(lowestPrice ? [{ value: lowestPrice, label: "Lowest price per head" }] : []),
+    ...(rating ? [{ value: `★ ${rating}`, label: `${reviewCount} guest reviews` }] : []),
     { value: "Official receipt", label: "with every booking", small: true },
   ];
   return (
@@ -129,6 +141,7 @@ export function HowBookingBand() {
   return (
     <section className="bg-[#1b1713] text-[#f8f5ee]" data-testid="home-how-band">
       <div className="max-w-5xl mx-auto px-5 py-16 sm:py-20">
+        <Eyebrow dark>Simple and clear</Eyebrow>
         <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-[#f8f5ee] mb-10">How booking works</h2>
         <ol className="grid sm:grid-cols-3 gap-8 sm:gap-10">
           {steps.map(([t, x], i) => (
@@ -148,6 +161,7 @@ export function HomeClosing() {
   return (
     <section className="bg-cg-bg" data-testid="home-closing">
       <div className="max-w-3xl mx-auto px-5 py-16 sm:py-24 text-center">
+        <span className="block w-10 h-px bg-cg-gold mx-auto mb-5" />
         <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-cg-ink mb-4">Tell us your date and group size</h2>
         <p className="text-[16px] leading-relaxed text-cg-muted mb-8">
           We help you choose the venue, the date and the group size over call or WhatsApp.

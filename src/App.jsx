@@ -23,7 +23,7 @@ import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCas
 import { useOfferFeed, applyOffer, venueBestOffer, isOfferRefusal, OFFER_ENDED_NOTICE } from "./offers";
 import { OfferTag, OfferNote } from "./offerUi";
 import HomeSeoSection from "./HomeSeoSection";
-import { HomeHero, HomeStats, HowBookingBand, HomeClosing, scrollToVenues } from "./HomeCream";
+import { HomeHero, HomeStats, HowBookingBand, HomeClosing, Eyebrow, scrollToVenues } from "./HomeCream";
 
 // "Find us elsewhere" — understated icon links, not a CTA. Colour is set by
 // the caller via `linkClass` so each surface keeps its own theme.
@@ -3674,6 +3674,8 @@ export default function App() {
   // "Cream and Gold" home page: only the home route ("browse") is restyled. Every number below comes from the live list.
   const isHome = screen === "browse";
   const featuredVenue = venues.length ? venues[heroIndex % venues.length] : null;
+  const allRatings = venues.flatMap((v) => (v.booking_feedback || []).map((r) => Number(r.rating)).filter((n) => n > 0));
+  const avgRating = allRatings.length >= 5 ? (allRatings.reduce((a, b) => a + b, 0) / allRatings.length).toFixed(1) : "";
   const liveCityCount = new Set(venues.map((v) => v.city).filter(Boolean)).size;
   const lowestLivePrice = (() => {
     const prices = venues.map(cheapestPrice).filter((n) => Number.isFinite(n));
@@ -4049,7 +4051,8 @@ export default function App() {
       >
         <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
           {isHome ? (
-            <div className="cursor-pointer" onClick={() => setScreen("browse")}>
+            <div className="cursor-pointer flex items-center gap-2.5" onClick={() => setScreen("browse")}>
+              <img src="/paxo-icon.png" alt="" className="h-7 w-7 rounded-lg" />
               <span className="font-cg text-2xl font-semibold tracking-[0.3em] text-cg-ink">PAXO</span>
             </div>
           ) : (
@@ -4215,11 +4218,14 @@ export default function App() {
               <HomeStats
                 cityCount={liveCityCount}
                 lowestPrice={lowestLivePrice != null ? inr(lowestLivePrice) : ""}
+                rating={avgRating}
+                reviewCount={allRatings.length}
               />
             )}
 
-            <div className="max-w-5xl mx-auto px-5 pt-14 pb-16">
+            <div className="max-w-5xl mx-auto px-5 pt-16 pb-20">
             <div id="venue-list" className="scroll-mt-6">
+              <Eyebrow>The venues</Eyebrow>
               <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-cg-ink mb-2">Choose a venue</h2>
               <p className="text-cg-muted text-[15px] mb-6">Restaurants, cafés, bars, lounges and clubs — ready for your celebration.</p>
             </div>
@@ -4316,13 +4322,15 @@ export default function App() {
                   return (
                   <div
                     key={v.id}
-                    className="group flex flex-col rounded-2xl overflow-hidden bg-cg-card border border-cg-line cursor-pointer hover:border-cg-gold motion-ease shadow-[0_14px_30px_-22px_rgba(27,23,19,0.5)]"
+                    className="cg-card group flex flex-col rounded-2xl overflow-hidden bg-cg-card border border-cg-line cursor-pointer hover:border-cg-gold shadow-[0_14px_30px_-22px_rgba(27,23,19,0.5)]"
                     onClick={() => openVenue(v)}
                   >
-                    <div className="relative h-48 bg-[#1b1713]">
+                    <div className="relative aspect-[16/10] bg-[#1b1713]">
                       <img
                         src={v.venue_images?.[0]?.image_url || v.cover_image_url}
-                        alt=""
+                        alt={v.name}
+                        loading="lazy"
+                        decoding="async"
                         onError={hideBrokenImg}
                         onLoad={restoreImg}
                         className="w-full h-full object-cover"
