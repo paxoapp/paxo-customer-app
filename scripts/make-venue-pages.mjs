@@ -113,47 +113,55 @@ function poolByKind(p) {
 }
 
 const CSS = `
-:root{--bg:#0b0708;--card:#16100f;--line:#2a201d;--text:#f5efe9;--muted:#c9bdb4;--gold:#f5a524;--gold2:#ffcf70}
+:root{--bg:#efebe2;--card:#f8f5ee;--line:#ddd3bf;--text:#1b1713;--muted:#4a4236;--gold:#c9a24f;--goldtext:#7a5c24;--shadow:0 12px 30px -20px rgba(27,23,19,.35)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
-a{color:var(--gold)}
+a{color:var(--goldtext)}
+a:hover{color:var(--text)}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--goldtext);outline-offset:3px;border-radius:6px}
+.sf a:focus-visible{outline-color:#F5A623}
 .wrap{max-width:860px;margin:0 auto;padding:24px 16px 56px}
-.brand{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;color:var(--text);text-decoration:none}
+.brand{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:22px;letter-spacing:.22em;color:var(--text);text-decoration:none}
+.brand:hover{color:var(--text)}
 header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
 header.top nav a{margin-left:14px;font-size:14px;text-decoration:none}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.2}
-h1{font-size:32px;margin:0 0 6px}
-h2{font-size:22px;margin:36px 0 12px;color:var(--gold2)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.2;font-variant-numeric:lining-nums}
+h1{font-size:32px;font-weight:700;margin:0 0 6px}
+h2{font-size:22px;margin:36px 0 12px;color:var(--text)}
 h3{font-size:19px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 4px}
 .muted{color:var(--muted)}
 .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:20px 0}
-.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--card)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .btn{display:inline-block;padding:11px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px}
-.btn.gold{background:var(--gold);color:#1a0f00}
-.btn.ghost{border:1px solid var(--gold);color:var(--gold)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
-.price{font-size:22px;font-weight:700;color:var(--gold2)}
+.btn.gold{background:var(--gold);color:#1b1713}
+.btn.gold:hover{background:#d4b062;color:#1b1713}
+.btn.ghost{border:1px solid var(--goldtext);color:var(--goldtext);background:transparent}
+.btn.ghost:hover{background:rgba(201,162,79,.18);color:var(--goldtext)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.price{font-size:22px;font-weight:700;color:var(--goldtext);font-variant-numeric:lining-nums}
 .price s{font-size:15px;color:var(--muted);font-weight:500;margin-left:6px}
-.off{font-size:13px;color:#4ade80;margin-left:6px;font-weight:600}
+.off{font-size:13px;color:#15803d;margin-left:6px;font-weight:600}
 dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:12px 0;font-size:14px}
 dl.facts dt{color:var(--muted)}
 dl.facts dd{margin:0}
 .k{font-weight:600;margin:12px 0 2px;font-size:14px}
 ul.list{margin:4px 0;padding-left:20px;color:var(--muted);font-size:14px}
 .venues{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.venues a.row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--text)}
-.venues .from{color:var(--gold2);font-weight:600;white-space:nowrap}
+.venues a.row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--text);box-shadow:var(--shadow)}
+.venues a.row:hover{border-color:var(--goldtext);color:var(--text)}
+.venues .from{color:var(--goldtext);font-weight:600;white-space:nowrap}
 ul.chips{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}
 ul.chips a{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-size:14px}
-.lead{font-size:18px;color:var(--gold2);font-weight:700;margin:14px 0}
+ul.chips a:hover{border-color:var(--goldtext);color:var(--text)}
+.lead{font-size:18px;color:var(--goldtext);font-weight:700;margin:14px 0}
 .intro p{color:var(--muted)}
-.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:14px}
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
 table.pk{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
 table.pk th,table.pk td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-table.pk th{background:var(--card);color:var(--muted);font-weight:600;white-space:nowrap}
-table.pk td.pr{white-space:nowrap;color:var(--gold2);font-weight:600}
+table.pk th{background:var(--card);color:var(--muted);font-weight:700;white-space:nowrap}
+table.pk td.pr{white-space:nowrap;color:var(--goldtext);font-weight:600;font-variant-numeric:lining-nums}
 table.pk td.pr s{color:var(--muted);font-weight:400;font-size:12px;display:block}
 .faq h3{font-size:16px;margin:18px 0 4px}
 .faq p{margin:0;color:var(--muted)}
@@ -184,7 +192,7 @@ const head = ({ title, desc, path, image, jsonld }) => `<!doctype html>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 <style>${CSS}</style>
 ${[].concat(jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
