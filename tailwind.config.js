@@ -11,8 +11,20 @@ export default {
         amber: "#F5A623", // the single accent — every CTA and every tier/price signal
         ink: "#F5F1EE", // primary text — warm white
         haze: "#C9B8AE", // secondary / muted text — warm tan-grey
+        // "Cream and Gold" — the home page only (src/HomeCream.jsx and the home block in App.jsx).
+        cg: {
+          bg: "#efebe2",
+          ink: "#1b1713",
+          muted: "#4a4236",
+          card: "#f8f5ee",
+          line: "#ddd3bf",
+          gold: "#c9a24f",
+          goldtext: "#7a5c24",
+          golddark: "#d9b868",
+        },
       },
       fontFamily: {
+        cg: ['"Cormorant Garamond"', "Georgia", "serif"],
         display: ['"Space Grotesk"', "ui-sans-serif", "system-ui", "sans-serif"],
         sans: [
           "Inter",

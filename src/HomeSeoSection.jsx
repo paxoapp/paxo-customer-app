@@ -13,16 +13,16 @@ import {
 // Plain, visible content below the venue list on the home page. Same words as the crawlable block and the FAQ
 // structured data (all three come from homeContent.js). Static: no animation, no data loading.
 export default function HomeSeoSection() {
-  const h2 = "font-display text-2xl font-semibold text-ink mb-3";
-  const body = "text-[16px] leading-relaxed text-haze";
-  const link = "text-amber underline underline-offset-2 hover:brightness-110";
+  const h2 = "font-cg text-3xl sm:text-4xl font-semibold text-cg-ink mb-3";
+  const body = "text-[16px] leading-relaxed text-cg-muted";
+  const link = "text-cg-goldtext font-medium underline underline-offset-2 hover:text-cg-ink";
   return (
-    <section className="mt-14 pt-10 border-t border-white/10 max-w-3xl" data-testid="home-seo-content">
+    <section className="mt-14 pt-10 border-t border-cg-line max-w-3xl" data-testid="home-seo-content">
       <h2 className={h2}>{HOME_HOW_TITLE}</h2>
       <ol className="list-decimal pl-6 mb-10 flex flex-col gap-2">
         {HOME_HOW_STEPS.map((s) => (
           <li key={s.title} className={body}>
-            <strong className="text-ink font-semibold">{s.title}</strong> {s.text}
+            <strong className="text-cg-ink font-semibold">{s.title}</strong> {s.text}
           </li>
         ))}
       </ol>
@@ -34,7 +34,7 @@ export default function HomeSeoSection() {
           <li key={c.href}>
             <a
               href={c.href}
-              className="inline-block border border-amber/50 text-amber text-[16px] font-medium px-4 py-2 rounded-xl hover:bg-amber/10"
+              className="inline-block border border-cg-goldtext/60 bg-cg-card text-cg-goldtext text-[16px] font-medium px-4 py-2 rounded-full hover:bg-cg-gold/20"
             >
               {c.label}
             </a>
@@ -58,7 +58,7 @@ export default function HomeSeoSection() {
       <div className="flex flex-col gap-5 mb-4">
         {HOME_FAQ.map((f) => (
           <div key={f.q}>
-            <h3 className="text-lg font-semibold text-ink mb-1">{f.q}</h3>
+            <h3 className="font-cg text-2xl font-semibold text-cg-ink mb-1">{f.q}</h3>
             <p className={body}>{f.a}</p>
           </div>
         ))}
