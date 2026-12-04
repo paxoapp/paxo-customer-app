@@ -20,7 +20,11 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
   const skips = useRef(0);
   const handleLoad = (e) => {
     onImgLoad && onImgLoad(e);
-    const small = e.target.naturalWidth < e.target.clientWidth;
+    // How much the browser enlarges the photo to cover the card (object-cover), counting the screen's pixel density
+    // (up to 1.5x): above 1 means it is being stretched and looks soft.
+    const img = e.target;
+    const cover = Math.max(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
+    const small = cover * Math.min(window.devicePixelRatio || 1, 1.5) > 1;
     if (small && skips.current < dots) {
       skips.current += 1;
       onSkip && onSkip();
@@ -47,7 +51,7 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
       <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
         <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#e3c585] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
         <h1 style={SHADOW} className="font-display font-semibold text-[40px] leading-[1.08] sm:text-6xl sm:leading-[1.05] max-w-2xl text-white">
-          Book the night. One price per head.
+          Book the venue without a wait
         </h1>
         <p style={SHADOW} className="mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium text-white max-w-xl leading-relaxed">
           Unlimited food and drinks packages at restaurants, bars and lounges across Delhi NCR.
