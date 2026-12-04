@@ -4301,7 +4301,7 @@ export default function App() {
                     className="cg-card group flex flex-col rounded-2xl overflow-hidden bg-cg-card border border-cg-line cursor-pointer hover:border-cg-gold shadow-[0_14px_30px_-22px_rgba(27,23,19,0.5)]"
                     onClick={() => openVenue(v)}
                   >
-                    <div className="relative aspect-[16/10] bg-[#1b1713]">
+                    <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-[#1b1713]">
                       <img
                         src={v.venue_images?.[0]?.image_url || v.cover_image_url}
                         alt={v.name}
@@ -4309,7 +4309,7 @@ export default function App() {
                         decoding="async"
                         onError={hideBrokenImg}
                         onLoad={restoreImg}
-                        className="w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover"
                       />
                       {v.is_verified && (
                         <span className="absolute top-3 left-3 text-xs font-bold text-white bg-[#15803d] rounded-md px-2.5 py-1 shadow-md">
