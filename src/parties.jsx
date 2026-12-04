@@ -79,7 +79,7 @@ const seatsLeft = (p) => Math.max(Number(p.male_left || 0), 0) + Math.max(Number
 
 function Cover({ party, className }) {
   return (
-    <div className={`relative bg-gradient-to-br from-surface to-[#2A1512] ${className}`}>
+    <div className={`relative bg-gradient-to-br from-surface to-[#e4dcc8] ${className}`}>
       {party.cover_photo_url && (
         <img src={party.cover_photo_url} alt="" className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
       )}
@@ -471,7 +471,7 @@ function JoinBox({ party, mine, api, onNeedLogin, onChanged }) {
                 placeholder="Full name"
                 maxLength={60}
                 autoComplete="off"
-                className="flex-1 min-w-0 rounded-lg bg-black/20 border border-white/15 px-3 py-2 text-ink"
+                className="flex-1 min-w-0 rounded-lg bg-surface border border-white/15 px-3 py-2 text-ink"
                 data-testid={`party-person-${i}-name`}
               />
               <input
@@ -479,7 +479,7 @@ function JoinBox({ party, mine, api, onNeedLogin, onChanged }) {
                 onChange={(e) => edit(i, { age: e.target.value.replace(/\D/g, "").slice(0, 3) })}
                 placeholder="Age"
                 inputMode="numeric"
-                className="w-20 rounded-lg bg-black/20 border border-white/15 px-3 py-2 text-ink"
+                className="w-20 rounded-lg bg-surface border border-white/15 px-3 py-2 text-ink"
                 data-testid={`party-person-${i}-age`}
               />
             </div>
@@ -516,14 +516,14 @@ function JoinBox({ party, mine, api, onNeedLogin, onChanged }) {
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(-10))}
             inputMode="numeric"
             placeholder="10-digit mobile number"
-            className="mt-1 w-full rounded-lg bg-black/20 border border-white/15 px-3 py-2 text-ink"
+            className="mt-1 w-full rounded-lg bg-surface border border-white/15 px-3 py-2 text-ink"
             data-testid="party-phone"
           />
           {phone && !tenDigits(phone) && <span className="text-rose-400 text-xs">Enter a valid 10-digit Indian mobile number.</span>}
         </label>
       )}
 
-      <div className="mt-4 rounded-lg bg-black/20 p-3" data-testid="party-amount">
+      <div className="mt-4 rounded-lg bg-surface border border-white/10 p-3" data-testid="party-amount">
         {!quote ? (
           <p className="text-haze">Working out the amount…</p>
         ) : (

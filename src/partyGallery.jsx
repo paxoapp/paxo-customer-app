@@ -26,7 +26,7 @@ export function PhotoSlider({ photos, className = "" }) {
 
   return (
     <div className={`relative ${className}`} data-testid="party-gallery">
-      <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden aspect-video bg-gradient-to-br from-surface to-[#2A1512]">
+      <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden aspect-video bg-gradient-to-br from-surface to-[#e4dcc8]">
         {shown.map((p) => (
           <img
             key={p.id}

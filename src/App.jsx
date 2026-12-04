@@ -732,7 +732,7 @@ function Modal({ title, onClose, children, className = "" }) {
   }, [onClose]);
   return (
     <div
-      className="modal-backdrop motion-fade-in fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="modal-backdrop motion-fade-in fixed inset-0 z-50 bg-[#1b1713]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -3706,10 +3706,10 @@ export default function App() {
     const chipsRow2 = ["Pay a small deposit, rest at venue", "Use anytime, anywhere", "Live booking status", "Rate your experience"];
     return (
       <div
-        className="relative min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-10 overflow-hidden"
+        className="theme-cream relative min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-10 overflow-hidden"
         style={{
           backgroundImage:
-            "radial-gradient(60% 45% at 78% 8%, rgba(245,166,35,0.16), transparent 70%), radial-gradient(55% 40% at 12% 95%, rgba(217,80,40,0.14), transparent 70%)",
+            "radial-gradient(60% 45% at 78% 8%, rgba(201,162,79,0.22), transparent 70%), radial-gradient(55% 40% at 12% 95%, rgba(201,162,79,0.12), transparent 70%)",
         }}
       >
         <style>{`
@@ -3876,7 +3876,7 @@ export default function App() {
 
   if (screen === "forgot") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-base via-base to-[#2A1512] text-ink flex flex-col justify-center px-6 py-16">
+      <div className="theme-cream min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-16">
         <div className="max-w-sm mx-auto w-full">
           <button className="text-sm text-haze hover:text-ink mb-6" onClick={() => setScreen("auth")}>
             ← Back to sign in
@@ -3999,7 +3999,7 @@ export default function App() {
 
   if (screen === "setNewPassword") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-base via-base to-[#2A1512] text-ink flex flex-col justify-center px-6 py-16">
+      <div className="theme-cream min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-16">
         <div className="max-w-sm mx-auto w-full">
           <h1 className="font-black text-3xl mb-1">Set a new password</h1>
           <p className="text-haze text-sm mb-6">Choose a new password for your account.</p>
@@ -4473,7 +4473,7 @@ export default function App() {
               const activePhoto = photos[activeIndex];
               const hasMultiple = photos.length > 1;
               return (
-                <div className="aspect-video mb-4 rounded-2xl overflow-hidden shadow-hero bg-gradient-to-br from-surface to-[#2A1512] relative">
+                <div className="aspect-video mb-4 rounded-2xl overflow-hidden shadow-hero bg-gradient-to-br from-surface to-[#e4dcc8] relative">
                   <img
                     src={activePhoto?.image_url}
                     alt=""
