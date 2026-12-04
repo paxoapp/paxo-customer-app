@@ -6,11 +6,12 @@ export default {
       colors: {
         // Nightlife palette — matched to the existing login screen:
         // warm near-black ground, one amber accent, warm-neutral text.
-        base: "#170D0B", // page background — near-black, warm maroon undertone
-        surface: "#221410", // cards and raised surfaces, one step up from base
-        amber: "#F5A623", // the single accent — every CTA and every tier/price signal
-        ink: "#F5F1EE", // primary text — warm white
-        haze: "#C9B8AE", // secondary / muted text — warm tan-grey
+        // The five names below read CSS variables (src/index.css): dark by default, cream inside .theme-cream.
+        base: "rgb(var(--c-base) / <alpha-value>)", // page background
+        surface: "rgb(var(--c-surface) / <alpha-value>)", // cards and raised surfaces
+        amber: "rgb(var(--c-amber) / <alpha-value>)", // the single accent — every CTA and every tier/price signal
+        ink: "rgb(var(--c-ink) / <alpha-value>)", // primary text
+        haze: "rgb(var(--c-haze) / <alpha-value>)", // secondary / muted text
         // "Cream and Gold" — the home page only (src/HomeCream.jsx and the home block in App.jsx).
         cg: {
           bg: "#efebe2",

@@ -3683,14 +3683,12 @@ export default function App() {
   })();
   // Header link style: today's on every page, small uppercase over the hero on the home page.
   const navCls = (active, extra = "") =>
-    isHome
-      ? `${extra} text-[11px] uppercase tracking-[0.18em] transition-colors ${active ? "text-cg-ink font-semibold" : "text-cg-muted hover:text-cg-ink"}`
-      : `${extra} transition-colors ${active ? "text-ink" : "text-haze hover:text-ink"}`;
-  const bookVenueBtn = isHome && (
+    `${extra} text-[11px] uppercase tracking-[0.18em] transition-colors ${active ? "text-cg-ink font-semibold" : "text-cg-muted hover:text-cg-ink"}`;
+  const bookVenueBtn = (
     <button
       type="button"
       className="bg-cg-gold text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full whitespace-nowrap hover:brightness-105"
-      onClick={scrollToVenues}
+      onClick={isHome ? scrollToVenues : () => setScreen("browse")}
     >
       Book a venue
     </button>
@@ -4041,27 +4039,13 @@ export default function App() {
   }
 
   return (
-    <div className={`min-h-screen ${isHome ? "bg-cg-bg text-cg-ink" : "bg-base text-ink"} pb-20 sm:pb-0`}>
-      <header
-        className={
-          isHome
-            ? "bg-cg-bg/95 backdrop-blur border-b border-cg-line sticky top-0 z-30"
-            : "bg-black/90 backdrop-blur border-b border-white/10 sticky top-0 z-30"
-        }
-      >
+    <div className="theme-cream min-h-screen bg-base text-ink pb-20 sm:pb-0">
+      <header className="bg-cg-bg/95 backdrop-blur border-b border-cg-line sticky top-0 z-30">
         <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
-          {isHome ? (
-            <div className="cursor-pointer flex items-center gap-2.5" onClick={() => setScreen("browse")}>
-              <img src="/paxo-icon.png" alt="" className="h-7 w-7 rounded-lg" />
-              <span className="font-cg text-2xl font-semibold tracking-[0.3em] text-cg-ink">PAXO</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setScreen("browse")}>
-              <img src="/paxo-icon.png" alt="" className="h-8 w-8 rounded-lg" />
-              <span className="font-display text-2xl font-bold tracking-tight text-ink">PAXO</span>
-              <span className="text-xs text-haze hidden sm:inline">venue bookings</span>
-            </div>
-          )}
+          <div className="cursor-pointer flex items-center gap-2.5" onClick={() => setScreen("browse")}>
+            <img src="/paxo-icon.png" alt="" className="h-7 w-7 rounded-lg" />
+            <span className="font-cg text-2xl font-semibold tracking-[0.3em] text-cg-ink">PAXO</span>
+          </div>
           {session ? (
             <nav className="flex items-center gap-4 text-sm relative">
               <div className="hidden sm:flex items-center gap-4">
@@ -4094,7 +4078,7 @@ export default function App() {
               </div>
               {bookVenueBtn}
               <button
-                className={`w-8 h-8 rounded-full font-semibold flex items-center justify-center text-xs overflow-hidden shrink-0 ${isHome ? "bg-cg-card text-cg-ink border border-cg-line" : "bg-white/10 text-ink border border-white/15"}`}
+                className="w-8 h-8 rounded-full font-semibold flex items-center justify-center text-xs overflow-hidden shrink-0 bg-cg-card text-cg-ink border border-cg-line"
                 onClick={() => setMenuOpen((v) => !v)}
               >
                 {profile?.avatar_url ? (
@@ -4130,42 +4114,34 @@ export default function App() {
           ) : (
             <div className="flex items-center gap-4">
               <button
-                className={navCls(screen === "browse", isHome ? "hidden sm:inline" : "hidden sm:inline text-sm")}
+                className={navCls(screen === "browse", "hidden sm:inline")}
                 onClick={() => setScreen("browse")}
               >
                 Venues
               </button>
               {partyAllowed && (
                 <button
-                  className={navCls(screen === "parties" || screen === "party", isHome ? "hidden sm:inline" : "hidden sm:inline text-sm")}
+                  className={navCls(screen === "parties" || screen === "party", "hidden sm:inline")}
                   onClick={() => setScreen("parties")}
                 >
                   Parties
                 </button>
               )}
-              {isHome && (
-                <>
-                  <button className={navCls(false, "hidden sm:inline")} onClick={() => setScreen("auth")}>
-                    My bookings
-                  </button>
-                  <button className={navCls(false, "hidden sm:inline")} onClick={() => setScreen("auth")}>
-                    Profile
-                  </button>
-                </>
-              )}
+              <button className={navCls(false, "hidden sm:inline")} onClick={() => setScreen("auth")}>
+                My bookings
+              </button>
+              <button className={navCls(false, "hidden sm:inline")} onClick={() => setScreen("auth")}>
+                Profile
+              </button>
               <a
                 href="https://partner.mypaxo.in"
-                className={`text-xs transition-colors ${isHome ? "hidden md:inline text-cg-muted hover:text-cg-ink" : "text-haze/60 hover:text-haze"}`}
+                className="hidden md:inline text-xs text-cg-muted hover:text-cg-ink transition-colors"
               >
                 Become a Partner
               </a>
               {bookVenueBtn}
               <button
-                className={
-                  isHome
-                    ? "border border-cg-ink/40 text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full"
-                    : "bg-amber text-[#170D0B] text-sm font-semibold px-4 py-1.5 rounded-full"
-                }
+                className="border border-cg-ink/40 text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full"
                 onClick={() => setScreen("auth")}
               >
                 Sign in
@@ -5998,7 +5974,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="bg-black/90 border-t border-white/10" data-testid="site-footer">
+      <footer className="theme-dark bg-black/90 border-t border-white/10 text-ink" data-testid="site-footer">
         {/* Bottom padding keeps the last row clear of the floating "Find my venue" / "Chat with us" buttons and the mobile tab bar. */}
         <div className="max-w-[1000px] mx-auto px-5 sm:px-8 pt-10 pb-[calc(13rem+env(safe-area-inset-bottom))] sm:pb-32">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10">
