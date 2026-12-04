@@ -3,12 +3,17 @@ import { countdownLabel, endsAtLabel } from "./offers";
 // Small display pieces for limited-time offers. Colours and sizes follow the app's existing tags and notes.
 
 // Venue card: "20% OFF · ends in 1h 59m"
-export function OfferTag({ percent, endsAtMs, nowMs }) {
+// variant "cream": the larger, high-contrast version used on the cream home cards.
+export function OfferTag({ percent, endsAtMs, nowMs, variant }) {
   const left = countdownLabel(endsAtMs, nowMs);
   if (!left) return null;
   return (
     <span
-      className="inline-block text-[10px] font-semibold text-[#170D0B] bg-amber rounded px-2 py-0.5 leading-tight"
+      className={
+        variant === "cream"
+          ? "inline-flex items-center text-[13px] font-bold text-white bg-[#b91c1c] rounded-md px-2.5 py-1 leading-tight shadow-sm"
+          : "inline-block text-[10px] font-semibold text-[#170D0B] bg-amber rounded px-2 py-0.5 leading-tight"
+      }
       data-testid="offer-tag"
     >
       {percent}% OFF · {left}

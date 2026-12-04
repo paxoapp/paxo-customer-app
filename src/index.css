@@ -237,3 +237,148 @@
     border-radius: 0 !important;
   }
 }
+
+/* Home page (Cream and Gold): gentle photo fade-in and card lift. Motion is switched off for visitors who ask for it. */
+@keyframes cgFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cg-fade {
+  animation: cgFadeIn 0.9s ease both;
+}
+.cg-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+.cg-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 40px -24px rgba(27, 23, 19, 0.55);
+}
+.cg-focus:focus-visible {
+  outline: 2px solid #7a5c24;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-fade {
+    animation: none;
+  }
+  .cg-card:hover {
+    transform: none;
+  }
+}
+
+/* ===== Cream and Gold theme, whole app shell =====
+   The app's colour names (base, surface, ink, haze, amber) read these variables. :root keeps the original dark values,
+   so the sign-in screens and anything outside the shell are unchanged. The app shell carries .theme-cream; the footer
+   carries .theme-dark to stay dark. Everything below remaps the few hard-coded colours that only work on dark. */
+:root {
+  --c-base: 23 13 11;
+  --c-surface: 34 20 16;
+  --c-amber: 245 166 35;
+  --c-ink: 245 241 238;
+  --c-haze: 201 184 174;
+}
+.theme-cream {
+  --c-base: 239 235 226;
+  --c-surface: 248 245 238;
+  --c-amber: 122 92 36; /* gold text on cream, 5:1 */
+  --c-ink: 27 23 19;
+  --c-haze: 74 66 54;
+}
+.theme-dark {
+  --c-base: 23 13 11;
+  --c-surface: 34 20 16;
+  --c-amber: 245 166 35;
+  --c-ink: 245 241 238;
+  --c-haze: 201 184 174;
+}
+.theme-cream h1,
+.theme-cream h2,
+.theme-cream h3,
+.theme-cream .font-display {
+  font-family: "Playfair Display", Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+.theme-cream .theme-dark h1,
+.theme-cream .theme-dark h2,
+.theme-cream .theme-dark h3,
+.theme-cream .theme-dark .font-display {
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+/* gold buttons keep a bright gold fill with dark text */
+.theme-cream .bg-amber {
+  background-color: #c9a24f;
+}
+.theme-cream .theme-dark .bg-amber {
+  background-color: rgb(245 166 35);
+}
+.theme-cream .bg-ink.text-\[\#170D0B\] {
+  color: #f8f5ee;
+}
+/* white hairlines and tints were made for dark: use warm hairlines on cream */
+.theme-cream .border-white\/5 { border-color: #e7dfcd; }
+.theme-cream .border-white\/10 { border-color: #ddd3bf; }
+.theme-cream .border-white\/15 { border-color: #d6cab2; }
+.theme-cream .border-white\/20 { border-color: #cdbf9f; }
+.theme-cream .border-white\/25 { border-color: #c4b693; }
+.theme-cream .hover\:border-white\/20:hover { border-color: #cdbf9f; }
+.theme-cream .divide-white\/10 > :not([hidden]) ~ :not([hidden]) { border-color: #ddd3bf; }
+.theme-cream .bg-white\/5 { background-color: rgb(27 23 19 / 0.04); }
+.theme-cream .bg-white\/10 { background-color: rgb(27 23 19 / 0.06); }
+.theme-cream .bg-white\/15 { background-color: rgb(27 23 19 / 0.08); }
+.theme-cream .hover\:bg-white\/5:hover { background-color: rgb(27 23 19 / 0.05); }
+.theme-cream .hover\:bg-white\/10:hover { background-color: rgb(27 23 19 / 0.08); }
+.theme-cream .hover\:bg-white\/15:hover { background-color: rgb(27 23 19 / 0.1); }
+.theme-cream .text-white\/15 { color: rgb(27 23 19 / 0.2); }
+/* pale status colours become readable darker ones */
+.theme-cream .text-red-100 { color: #7f1d1d; }
+.theme-cream .text-red-200,
+.theme-cream .text-red-200\/80 { color: #991b1b; }
+.theme-cream .text-red-300 { color: #b91c1c; }
+.theme-cream .text-rose-400 { color: #be123c; }
+.theme-cream .text-emerald-300,
+.theme-cream .text-emerald-400,
+.theme-cream .text-emerald-500 { color: #15803d; }
+.theme-cream .text-sky-300 { color: #0369a1; }
+.theme-cream .text-indigo-300,
+.theme-cream .text-indigo-300\/80 { color: #4338ca; }
+/* the footer stays dark */
+.theme-cream .theme-dark .border-white\/10 { border-color: rgb(255 255 255 / 0.1); }
+
+/* ---- Cream form controls: every input/select/textarea in the cream shell becomes a cream card field ---- */
+.theme-cream {
+  color-scheme: light;
+  accent-color: #c9a24f;
+}
+.theme-cream input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.theme-cream textarea,
+.theme-cream select {
+  background-color: #f8f5ee;
+  border-color: #d6cab2;
+  color: #1b1713;
+}
+.theme-cream input::placeholder,
+.theme-cream textarea::placeholder {
+  color: #7a6f5c;
+  opacity: 1;
+}
+.theme-cream input:not([type="checkbox"]):not([type="radio"]):focus,
+.theme-cream textarea:focus,
+.theme-cream select:focus {
+  outline: none;
+  border-color: #c9a24f;
+  box-shadow: 0 0 0 3px rgb(201 162 79 / 0.28);
+}
+.theme-cream input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 40px #f8f5ee inset;
+  -webkit-text-fill-color: #1b1713;
+}
+.theme-cream .theme-dark input,
+.theme-cream .theme-dark textarea {
+  background-color: rgb(255 255 255 / 0.05);
+  color: #f5efe9;
+  border-color: rgb(255 255 255 / 0.15);
+}

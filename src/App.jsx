@@ -23,6 +23,7 @@ import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCas
 import { useOfferFeed, applyOffer, venueBestOffer, isOfferRefusal, OFFER_ENDED_NOTICE } from "./offers";
 import { OfferTag, OfferNote } from "./offerUi";
 import HomeSeoSection from "./HomeSeoSection";
+import { HomeHero, HomeStats, HowBookingBand, HomeClosing, Eyebrow, scrollToVenues } from "./HomeCream";
 
 // "Find us elsewhere" — understated icon links, not a CTA. Colour is set by
 // the caller via `linkClass` so each surface keeps its own theme.
@@ -731,7 +732,7 @@ function Modal({ title, onClose, children, className = "" }) {
   }, [onClose]);
   return (
     <div
-      className="modal-backdrop motion-fade-in fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+      className="modal-backdrop motion-fade-in fixed inset-0 z-50 bg-[#1b1713]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -770,6 +771,8 @@ function Select({
   ariaLabel,
   className = "",
   wrapperClassName = "",
+  placeholderClassName = "text-haze/60",
+  arrowClassName = "text-haze",
 }) {
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
@@ -844,8 +847,8 @@ function Select({
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onKeyDown}
       >
-        <span className={selected && selected.value ? "" : "text-haze/60"}>{label}</span>
-        <span aria-hidden className="text-haze pointer-events-none leading-none">▾</span>
+        <span className={selected && selected.value ? "" : placeholderClassName}>{label}</span>
+        <span aria-hidden className={`${arrowClassName} pointer-events-none leading-none`}>▾</span>
       </div>
       {open && (
         <ul
@@ -1086,7 +1089,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
 
   const SectionHeader = ({ icon: Icon, children }) => (
     <h3 className="font-display text-base font-semibold text-ink mb-2.5 flex items-center gap-2">
-      <span className="w-6 h-6 rounded-lg bg-amber/10 text-amber flex items-center justify-center shrink-0">
+      <span className="w-7 h-7 rounded-lg bg-amber/20 text-amber flex items-center justify-center shrink-0">
         <Icon size={14} strokeWidth={2.5} />
       </span>
       {children}
@@ -1137,7 +1140,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
             {pkg.inclusions.map((inc, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 text-xs rounded-full pl-1.5 pr-2.5 py-1 bg-white/5 border border-white/10 text-haze"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full pl-2 pr-3 py-1.5 bg-amber/10 border border-amber/40 text-ink"
               >
                 <Check size={12} className="text-emerald-400 shrink-0" strokeWidth={3} />
                 {inc}
@@ -1249,10 +1252,10 @@ function VenueFullMenu({ venue }) {
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left bg-amber/10 border border-amber/30"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left bg-amber border border-amber"
       >
-        <span className="font-display text-[1rem] leading-6 font-semibold text-amber">View full menu</span>
-        <span aria-hidden className="text-lg leading-none text-amber w-5 text-center shrink-0">
+        <span className="font-display text-[1.05rem] leading-6 font-semibold text-[#170D0B]">View full menu</span>
+        <span aria-hidden className="text-xl leading-none font-semibold text-[#170D0B] w-5 text-center shrink-0">
           {expanded ? "−" : "+"}
         </span>
       </button>
@@ -2166,13 +2169,13 @@ const restoreImg = (e) => {
 
 function VenueCardSkeleton() {
   return (
-    <div className="rounded-2xl overflow-hidden bg-surface border border-white/10 animate-pulse">
-      <div className="w-full h-48 bg-white/5" />
+    <div className="rounded-2xl overflow-hidden bg-cg-card border border-cg-line animate-pulse">
+      <div className="w-full h-48 bg-cg-line/60" />
       <div className="p-4">
-        <div className="h-4 bg-white/10 rounded w-2/3 mb-2" />
-        <div className="h-3 bg-white/10 rounded w-1/3 mb-3" />
-        <div className="h-3 bg-white/10 rounded w-full mb-1" />
-        <div className="h-3 bg-white/10 rounded w-5/6" />
+        <div className="h-4 bg-cg-line rounded w-2/3 mb-2" />
+        <div className="h-3 bg-cg-line rounded w-1/3 mb-3" />
+        <div className="h-3 bg-cg-line rounded w-full mb-1" />
+        <div className="h-3 bg-cg-line rounded w-5/6" />
       </div>
     </div>
   );
@@ -3668,6 +3671,29 @@ export default function App() {
       return priceSort === "desc" ? -diff : diff;
     });
 
+  // "Cream and Gold" home page: only the home route ("browse") is restyled. Every number below comes from the live list.
+  const isHome = screen === "browse";
+  const featuredVenue = venues.length ? venues[heroIndex % venues.length] : null;
+  const allRatings = venues.flatMap((v) => (v.booking_feedback || []).map((r) => Number(r.rating)).filter((n) => n > 0));
+  const avgRating = allRatings.length >= 5 ? (allRatings.reduce((a, b) => a + b, 0) / allRatings.length).toFixed(1) : "";
+  const liveCityCount = new Set(venues.map((v) => v.city).filter(Boolean)).size;
+  const lowestLivePrice = (() => {
+    const prices = venues.map(cheapestPrice).filter((n) => Number.isFinite(n));
+    return prices.length ? Math.min(...prices) : null;
+  })();
+  // Header link style: today's on every page, small uppercase over the hero on the home page.
+  const navCls = (active, extra = "") =>
+    `${extra} text-[11px] uppercase tracking-[0.18em] transition-colors ${active ? "text-cg-ink font-semibold" : "text-cg-muted hover:text-cg-ink"}`;
+  const bookVenueBtn = (
+    <button
+      type="button"
+      className="bg-cg-gold text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full whitespace-nowrap hover:brightness-105"
+      onClick={isHome ? scrollToVenues : () => setScreen("browse")}
+    >
+      Book a venue
+    </button>
+  );
+
   if (screen === "auth") {
     const PROCESS_CHIPS = new Set([
       "Book your venue instantly",
@@ -3680,10 +3706,10 @@ export default function App() {
     const chipsRow2 = ["Pay a small deposit, rest at venue", "Use anytime, anywhere", "Live booking status", "Rate your experience"];
     return (
       <div
-        className="relative min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-10 overflow-hidden"
+        className="theme-cream relative min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-10 overflow-hidden"
         style={{
           backgroundImage:
-            "radial-gradient(60% 45% at 78% 8%, rgba(245,166,35,0.16), transparent 70%), radial-gradient(55% 40% at 12% 95%, rgba(217,80,40,0.14), transparent 70%)",
+            "radial-gradient(60% 45% at 78% 8%, rgba(201,162,79,0.22), transparent 70%), radial-gradient(55% 40% at 12% 95%, rgba(201,162,79,0.12), transparent 70%)",
         }}
       >
         <style>{`
@@ -3850,7 +3876,7 @@ export default function App() {
 
   if (screen === "forgot") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-base via-base to-[#2A1512] text-ink flex flex-col justify-center px-6 py-16">
+      <div className="theme-cream min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-16">
         <div className="max-w-sm mx-auto w-full">
           <button className="text-sm text-haze hover:text-ink mb-6" onClick={() => setScreen("auth")}>
             ← Back to sign in
@@ -3973,7 +3999,7 @@ export default function App() {
 
   if (screen === "setNewPassword") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-base via-base to-[#2A1512] text-ink flex flex-col justify-center px-6 py-16">
+      <div className="theme-cream min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-16">
         <div className="max-w-sm mx-auto w-full">
           <h1 className="font-black text-3xl mb-1">Set a new password</h1>
           <p className="text-haze text-sm mb-6">Choose a new password for your account.</p>
@@ -4013,46 +4039,46 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-base text-ink pb-20 sm:pb-0">
-      <header className="bg-black/90 backdrop-blur border-b border-white/10 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto px-5 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setScreen("browse")}>
-            <img src="/paxo-icon.png" alt="" className="h-8 w-8 rounded-lg" />
-            <span className="font-display text-2xl font-bold tracking-tight text-ink">PAXO</span>
-            <span className="text-xs text-haze hidden sm:inline">venue bookings</span>
+    <div className="theme-cream min-h-screen bg-base text-ink pb-20 sm:pb-0">
+      <header className="bg-cg-bg/95 backdrop-blur border-b border-cg-line sticky top-0 z-30">
+        <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
+          <div className="cursor-pointer flex items-center gap-2.5" onClick={() => setScreen("browse")}>
+            <img src="/paxo-icon.png" alt="" className="h-7 w-7 rounded-lg" />
+            <span className="font-cg text-2xl font-semibold tracking-[0.3em] text-cg-ink">PAXO</span>
           </div>
           {session ? (
             <nav className="flex items-center gap-4 text-sm relative">
               <div className="hidden sm:flex items-center gap-4">
                 <button
-                  className={`transition-colors ${screen === "browse" ? "text-ink" : "text-haze hover:text-ink"}`}
+                  className={navCls(screen === "browse")}
                   onClick={() => setScreen("browse")}
                 >
                   Venues
                 </button>
                 {partyAllowed && (
                   <button
-                    className={`transition-colors ${screen === "parties" || screen === "party" ? "text-ink" : "text-haze hover:text-ink"}`}
+                    className={navCls(screen === "parties" || screen === "party")}
                     onClick={() => setScreen("parties")}
                   >
                     Parties
                   </button>
                 )}
                 <button
-                  className={`transition-colors ${screen === "myBookings" ? "text-ink" : "text-haze hover:text-ink"}`}
+                  className={navCls(screen === "myBookings")}
                   onClick={() => setScreen("myBookings")}
                 >
                   My bookings
                 </button>
                 <button
-                  className={`transition-colors ${screen === "profile" ? "text-ink" : "text-haze hover:text-ink"}`}
+                  className={navCls(screen === "profile")}
                   onClick={() => setScreen("profile")}
                 >
                   Profile
                 </button>
               </div>
+              {bookVenueBtn}
               <button
-                className="w-8 h-8 rounded-full bg-white/10 text-ink font-semibold flex items-center justify-center text-xs border border-white/15 overflow-hidden shrink-0"
+                className="w-8 h-8 rounded-full font-semibold flex items-center justify-center text-xs overflow-hidden shrink-0 bg-cg-card text-cg-ink border border-cg-line"
                 onClick={() => setMenuOpen((v) => !v)}
               >
                 {profile?.avatar_url ? (
@@ -4088,27 +4114,34 @@ export default function App() {
           ) : (
             <div className="flex items-center gap-4">
               <button
-                className={`hidden sm:inline text-sm transition-colors ${screen === "browse" ? "text-ink" : "text-haze hover:text-ink"}`}
+                className={navCls(screen === "browse", "hidden sm:inline")}
                 onClick={() => setScreen("browse")}
               >
                 Venues
               </button>
               {partyAllowed && (
                 <button
-                  className={`hidden sm:inline text-sm transition-colors ${screen === "parties" || screen === "party" ? "text-ink" : "text-haze hover:text-ink"}`}
+                  className={navCls(screen === "parties" || screen === "party", "hidden sm:inline")}
                   onClick={() => setScreen("parties")}
                 >
                   Parties
                 </button>
               )}
+              <button className={navCls(false, "hidden sm:inline")} onClick={() => setScreen("auth")}>
+                My bookings
+              </button>
+              <button className={navCls(false, "hidden sm:inline")} onClick={() => setScreen("auth")}>
+                Profile
+              </button>
               <a
                 href="https://partner.mypaxo.in"
-                className="text-xs text-haze/60 hover:text-haze transition-colors"
+                className="hidden md:inline text-xs text-cg-muted hover:text-cg-ink transition-colors"
               >
                 Become a Partner
               </a>
+              {bookVenueBtn}
               <button
-                className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-1.5 rounded-full"
+                className="border border-cg-ink/40 text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full"
                 onClick={() => setScreen("auth")}
               >
                 Sign in
@@ -4118,7 +4151,7 @@ export default function App() {
         </div>
       </header>
 
-      <main key={screen} className="max-w-4xl mx-auto px-5 py-8">
+      <main key={screen} className={isHome ? "" : "max-w-4xl mx-auto px-5 py-8"}>
         {screen === "parties" && partyAllowed && (
           <PartiesScreen
             parties={parties}
@@ -4146,60 +4179,37 @@ export default function App() {
 
         {screen === "browse" && (
           <div>
-            <h1 className="font-display text-3xl font-bold mb-1">
-              Book <span className="text-amber">venues</span> without a wait
-            </h1>
-            <p className="text-haze text-sm mb-5">Restaurants, cafés, bars, lounges and clubs — ready for your celebration.</p>
-
+            <HomeHero
+              featured={featuredVenue}
+              heroImg={featuredVenue ? featuredVenue.venue_images?.[0]?.image_url || featuredVenue.cover_image_url : ""}
+              heroPrice={featuredVenue && minPackagePrice(featuredVenue, withOffer) != null ? inr(minPackagePrice(featuredVenue, withOffer)) : ""}
+              dots={venues.length}
+              activeDot={venues.length ? heroIndex % venues.length : 0}
+              onOpenFeatured={() => featuredVenue && openVenue(featuredVenue)}
+              onImgError={hideBrokenImg}
+              onImgLoad={restoreImg}
+              onSkip={() => setHeroIndex((i) => i + 1)}
+            />
             {venues.length > 0 && (
-              <div
-                className="relative rounded-3xl overflow-hidden h-60 mb-7 cursor-pointer shadow-hero bg-gradient-to-br from-surface to-[#2A1512]"
-                onClick={() => openVenue(venues[heroIndex % venues.length])}
-              >
-                <img
-                  key={
-                    venues[heroIndex % venues.length].venue_images?.[0]?.image_url ||
-                    venues[heroIndex % venues.length].cover_image_url ||
-                    heroIndex
-                  }
-                  src={
-                    venues[heroIndex % venues.length].venue_images?.[0]?.image_url ||
-                    venues[heroIndex % venues.length].cover_image_url
-                  }
-                  alt=""
-                  onError={hideBrokenImg}
-                  onLoad={restoreImg}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-base via-base/40 to-transparent" />
-                <div className="absolute bottom-0 left-0 p-5 text-ink">
-                  <p className="font-display text-2xl font-bold">{venues[heroIndex % venues.length].name}</p>
-                  <p className="text-sm text-haze">
-                    {venues[heroIndex % venues.length].area ? `${venues[heroIndex % venues.length].area}, ` : ""}
-                    {venues[heroIndex % venues.length].city}
-                  </p>
-                  {minPackagePrice(venues[heroIndex % venues.length], withOffer) != null && (
-                    <p className="text-sm text-amber font-semibold mt-1">
-                      Unlimited packages from{" "}
-                      {inr(minPackagePrice(venues[heroIndex % venues.length], withOffer))} / head
-                    </p>
-                  )}
-                </div>
-                <div className="absolute bottom-4 right-5 flex gap-1.5">
-                  {venues.map((_, i) => (
-                    <span
-                      key={i}
-                      className={`w-1.5 h-1.5 rounded-full ${i === heroIndex % venues.length ? "bg-amber" : "bg-white/30"}`}
-                    />
-                  ))}
-                </div>
-              </div>
+              <HomeStats
+                cityCount={liveCityCount}
+                lowestPrice={lowestLivePrice != null ? inr(lowestLivePrice) : ""}
+                rating={avgRating}
+                reviewCount={allRatings.length}
+              />
             )}
+
+            <div className="max-w-5xl mx-auto px-5 pt-16 pb-20">
+            <div id="venue-list" className="scroll-mt-6">
+              <Eyebrow>The venues</Eyebrow>
+              <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-cg-ink mb-2">Choose a venue</h2>
+              <p className="text-cg-muted text-[15px] mb-6">Restaurants, cafés, bars, lounges and clubs — ready for your celebration.</p>
+            </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-6">
               <button
-                className={`text-sm px-3 py-1.5 rounded-full border motion-ease ${
-                  selectedCity === null ? "bg-ink text-[#170D0B] border-ink" : "border-white/15 text-haze hover:text-ink"
+                className={`text-sm px-3.5 py-1.5 rounded-full border motion-ease ${
+                  selectedCity === null ? "bg-cg-ink text-cg-card border-cg-ink" : "border-cg-line bg-cg-card text-cg-muted hover:text-cg-ink"
                 }`}
                 onClick={() => setSelectedCity(null)}
               >
@@ -4210,8 +4220,8 @@ export default function App() {
                 return (
                   <button
                     key={c}
-                    className={`text-sm px-3 py-1.5 rounded-full border motion-ease flex items-center gap-1.5 ${
-                      selectedCity === c ? "bg-ink text-[#170D0B] border-ink" : "border-white/15 text-haze hover:text-ink"
+                    className={`text-sm px-3.5 py-1.5 rounded-full border motion-ease flex items-center gap-1.5 ${
+                      selectedCity === c ? "bg-cg-ink text-cg-card border-cg-ink" : "border-cg-line bg-cg-card text-cg-muted hover:text-cg-ink"
                     }`}
                     onClick={() => setSelectedCity(c)}
                   >
@@ -4219,7 +4229,7 @@ export default function App() {
                     {comingSoon && (
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded-full leading-none ${
-                          selectedCity === c ? "bg-[#170D0B]/10 text-[#170D0B]" : "bg-amber/15 text-amber"
+                          selectedCity === c ? "bg-white/15 text-cg-golddark" : "bg-cg-gold/25 text-cg-goldtext"
                         }`}
                       >
                         Soon
@@ -4231,7 +4241,9 @@ export default function App() {
               <Select
                 ariaLabel="Sort by price"
                 wrapperClassName="sm:ml-auto"
-                className="text-sm px-3 py-1.5 rounded-full border border-white/15 text-haze bg-surface focus:outline-none focus:border-amber/60"
+                className="text-sm px-3.5 py-1.5 rounded-full border border-cg-line bg-cg-card text-cg-ink focus:outline-none focus:border-cg-gold"
+                placeholderClassName="text-cg-muted"
+                arrowClassName="text-cg-muted"
                 value={priceSort}
                 onChange={(v) => setPriceSort(v)}
                 options={[
@@ -4246,7 +4258,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setQuizOpen(true)}
-                className="sm:hidden mb-4 inline-flex items-center gap-2 rounded-full border border-amber/50 text-amber text-sm font-semibold pl-3.5 pr-4 py-2"
+                className="sm:hidden mb-4 inline-flex items-center gap-2 rounded-full border border-cg-goldtext/60 text-cg-goldtext text-sm font-semibold pl-3.5 pr-4 py-2"
               >
                 <Sparkles size={16} strokeWidth={2.5} />
                 Find my venue
@@ -4254,18 +4266,18 @@ export default function App() {
             )}
 
             {selectedCity && COMING_SOON_CITIES.includes(selectedCity) ? (
-              <div className="rounded-2xl border border-white/10 bg-surface p-8 text-center">
-                <p className="font-display text-2xl font-semibold text-ink mb-2">
+              <div className="rounded-2xl border border-cg-line bg-cg-card p-8 text-center">
+                <p className="font-cg text-2xl font-semibold text-cg-ink mb-2">
                   Coming soon to {selectedCity}
                 </p>
-                <p className="text-haze text-sm max-w-md mx-auto mb-5">
+                <p className="text-cg-muted text-sm max-w-md mx-auto mb-5">
                   We're live in Delhi, Noida and Gurugram right now, and {selectedCity} is next on
                   our list. Check back soon — or explore a city that's already open.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSelectedCity(LAUNCHED_CITIES[0])}
-                  className="bg-amber text-[#170D0B] text-sm font-semibold px-5 py-2.5 rounded-xl hover:brightness-110 transition"
+                  className="bg-cg-gold text-cg-ink text-sm font-semibold px-5 py-2.5 rounded-full hover:brightness-105 transition"
                 >
                   See what's live in {LAUNCHED_CITIES[0]}
                 </button>
@@ -4286,20 +4298,21 @@ export default function App() {
                   return (
                   <div
                     key={v.id}
-                    className="group rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer hover:border-amber/50 motion-ease shadow-card"
+                    className="cg-card group flex flex-col rounded-2xl overflow-hidden bg-cg-card border border-cg-line cursor-pointer hover:border-cg-gold shadow-[0_14px_30px_-22px_rgba(27,23,19,0.5)]"
                     onClick={() => openVenue(v)}
                   >
-                    <div className="relative h-44 bg-gradient-to-br from-surface to-[#2A1512]">
+                    <div className="relative aspect-[16/10] bg-[#1b1713]">
                       <img
                         src={v.venue_images?.[0]?.image_url || v.cover_image_url}
-                        alt=""
+                        alt={v.name}
+                        loading="lazy"
+                        decoding="async"
                         onError={hideBrokenImg}
                         onLoad={restoreImg}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent" />
                       {v.is_verified && (
-                        <span className="absolute top-3 left-3 text-[10px] font-semibold text-amber bg-base/80 border border-amber/40 rounded px-2 py-0.5">
+                        <span className="absolute top-3 left-3 text-xs font-bold text-white bg-[#15803d] rounded-md px-2.5 py-1 shadow-md">
                           ✓ Verified
                         </span>
                       )}
@@ -4315,79 +4328,79 @@ export default function App() {
                           }}
                           aria-label={`Share ${v.name}`}
                           title={copiedVenueId === v.id ? "Link copied!" : "Share this venue"}
-                          className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full bg-base/80 border border-white/20 text-ink hover:text-amber hover:border-amber/40 transition"
+                          className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full bg-[#1b1713]/85 border border-white/25 text-[#f8f5ee] hover:text-cg-golddark transition"
                         >
                           {copiedVenueId === v.id ? (
-                            <span className="text-[10px] font-semibold text-amber">✓</span>
+                            <span className="text-[10px] font-semibold text-cg-golddark">✓</span>
                           ) : (
                             <span className="text-xs leading-none">⤴</span>
                           )}
                         </button>
                       )}
-                      <div className="absolute bottom-0 left-0 right-0 p-3">
-                        <h3 className="font-display text-lg font-semibold text-ink leading-tight">{v.name}</h3>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs text-haze">
-                            {v.area ? `${v.area}, ` : ""}
-                            {v.city}
-                          </p>
-                          <a
-                            href={directionsUrl(v)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[11px] font-medium text-amber hover:underline shrink-0"
-                          >
-                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="inline-block w-3 h-3 mr-1 align-[-1px]">
-                              <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
-                            </svg>
-                            Directions
-                          </a>
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          {minPackagePrice(v, withOffer) != null && (
-                            <p className="text-sm font-semibold text-amber">
-                              From {inr(minPackagePrice(v, withOffer))} / head
-                            </p>
-                          )}
-                          {(() => {
-                            const best = venueBestOffer(v, offerFeed.state, offerFeed.nowMs);
-                            return best ? <OfferTag percent={best.percent} endsAtMs={best.endsAtMs} nowMs={offerFeed.nowMs} /> : null;
-                          })()}
-                          {reviewCount > 0 && (
-                            <p className="text-xs text-haze">
-                              ★ {avgRating.toFixed(1)} ({reviewCount})
-                            </p>
-                          )}
-                        </div>
-                      </div>
                     </div>
-                    <div className="p-4">
+                    <div className="p-4 flex flex-col flex-1">
+                      <h3 className="font-cg text-[21px] font-semibold text-cg-ink leading-tight">{v.name}</h3>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <p className="text-[13px] text-cg-muted">
+                          {v.area ? `${v.area}, ` : ""}
+                          {v.city}
+                        </p>
+                        <a
+                          href={directionsUrl(v)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[12px] font-medium text-cg-goldtext hover:underline shrink-0"
+                        >
+                          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="inline-block w-3 h-3 mr-1 align-[-1px]">
+                            <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+                          </svg>
+                          Directions
+                        </a>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2">
+                        {minPackagePrice(v, withOffer) != null && (
+                          <p className="text-[15px] font-semibold text-cg-goldtext">
+                            From {inr(minPackagePrice(v, withOffer))} / head
+                          </p>
+                        )}
+                        {(() => {
+                          const best = venueBestOffer(v, offerFeed.state, offerFeed.nowMs);
+                          return best ? <OfferTag percent={best.percent} endsAtMs={best.endsAtMs} nowMs={offerFeed.nowMs} variant="cream" /> : null;
+                        })()}
+                        {reviewCount > 0 && (
+                          <p className="text-xs text-cg-muted">
+                            ★ {avgRating.toFixed(1)} ({reviewCount})
+                          </p>
+                        )}
+                      </div>
                       {v.venue_type && (
-                        <p className="text-xs text-haze mb-1">{v.venue_type}</p>
+                        <p className="text-xs text-cg-muted mt-3">{v.venue_type}</p>
                       )}
-                      <p className="text-sm text-haze line-clamp-2">{v.description}</p>
+                      <p className="text-sm text-cg-muted line-clamp-2 mt-1">{v.description}</p>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {v.serves_alcohol && (
-                          <span className="inline-block text-xs bg-white/5 text-haze px-2 py-0.5 rounded">
+                          <span className="inline-block text-xs bg-cg-bg text-cg-muted px-2 py-0.5 rounded">
                             Serves alcohol
                           </span>
                         )}
                         {v.guest_capacity && (
-                          <span className="inline-block text-xs bg-white/5 text-haze px-2 py-0.5 rounded">
+                          <span className="inline-block text-xs bg-cg-bg text-cg-muted px-2 py-0.5 rounded">
                             Up to {v.guest_capacity} guests
                           </span>
                         )}
                       </div>
                       <button
                         type="button"
-                        className="mt-4 w-full bg-amber text-[#170D0B] text-sm font-semibold py-2.5 rounded-xl hover:brightness-110 motion-press"
+                        className="mt-auto pt-0 w-full"
                         onClick={(e) => {
                           e.stopPropagation();
                           openVenue(v);
                         }}
                       >
-                        Book now
+                        <span className="mt-4 block w-full bg-cg-gold text-cg-ink text-sm font-semibold py-2.5 rounded-full hover:brightness-105 motion-press">
+                          View packages
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -4395,22 +4408,25 @@ export default function App() {
                 })}
                 {visibleVenues.length === 0 && venuesError && (
                   <div className="col-span-2 text-sm">
-                    <p className="text-rose-400 mb-2">{venuesError}</p>
+                    <p className="text-red-700 mb-2">{venuesError}</p>
                     <button
                       type="button"
                       onClick={loadVenues}
-                      className="text-amber underline underline-offset-2"
+                      className="text-cg-goldtext underline underline-offset-2"
                     >
                       Try again
                     </button>
                   </div>
                 )}
                 {visibleVenues.length === 0 && !venuesError && (
-                  <p className="text-haze/70 text-sm col-span-2">No venues in {selectedCity} yet.</p>
+                  <p className="text-cg-muted text-sm col-span-2">No venues in {selectedCity} yet.</p>
                 )}
               </div>
             )}
             <HomeSeoSection />
+            </div>
+            <HowBookingBand />
+            <HomeClosing />
           </div>
         )}
 
@@ -4457,7 +4473,7 @@ export default function App() {
               const activePhoto = photos[activeIndex];
               const hasMultiple = photos.length > 1;
               return (
-                <div className="aspect-video mb-4 rounded-2xl overflow-hidden shadow-hero bg-gradient-to-br from-surface to-[#2A1512] relative">
+                <div className="aspect-video mb-4 rounded-2xl overflow-hidden shadow-hero bg-gradient-to-br from-surface to-[#e4dcc8] relative">
                   <img
                     src={activePhoto?.image_url}
                     alt=""
@@ -4506,7 +4522,7 @@ export default function App() {
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h1 className="font-display text-3xl font-bold">{selectedVenue.name}</h1>
               {selectedVenue.is_verified && (
-                <span className="text-xs font-semibold text-amber bg-amber/10 border border-amber/30 rounded px-2 py-0.5">
+                <span className="text-xs font-bold text-white bg-[#15803d] rounded-md px-2.5 py-1">
                   ✓ Verified
                 </span>
               )}
@@ -5958,7 +5974,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="bg-black/90 border-t border-white/10" data-testid="site-footer">
+      <footer className="theme-dark bg-black/90 border-t border-white/10 text-ink" data-testid="site-footer">
         {/* Bottom padding keeps the last row clear of the floating "Find my venue" / "Chat with us" buttons and the mobile tab bar. */}
         <div className="max-w-[1000px] mx-auto px-5 sm:px-8 pt-10 pb-[calc(13rem+env(safe-area-inset-bottom))] sm:pb-32">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10">
