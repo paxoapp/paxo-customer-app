@@ -24,6 +24,8 @@ export default {
         },
       },
       fontFamily: {
+        // Home page headings only (Cream and Gold). Every other page keeps font-display / font-sans.
+        cg: ['"Playfair Display"', "Georgia", "serif"],
         display: ['"Space Grotesk"', "ui-sans-serif", "system-ui", "sans-serif"],
         sans: [
           "Inter",

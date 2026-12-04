@@ -4,7 +4,7 @@ import { whatsappLink } from "./whatsapp";
 // "Cream and Gold" pieces for the home page only (route "/", screen "browse"). Presentational: App.jsx passes in data it
 // already has (the live venue list, the featured venue, the lowest price). Nothing here is hard-coded data.
 
-export const CG_HEADING = "font-display font-semibold text-cg-ink";
+export const CG_HEADING = "font-cg font-semibold text-cg-ink";
 const SHADOW = { textShadow: "0 2px 14px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)" };
 const GOLD_BTN =
   "inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full hover:brightness-105 motion-press";
@@ -50,8 +50,8 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
       <div className="absolute inset-0 bg-[#1b1713]/35 sm:hidden" />
       <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
         <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#e3c585] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
-        <h1 style={SHADOW} className="font-display font-semibold text-[40px] leading-[1.08] sm:text-6xl sm:leading-[1.05] max-w-2xl text-white">
-          Book the venue without a wait
+        <h1 style={SHADOW} className="font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl text-white">
+          Book the night. One price per head.
         </h1>
         <p style={SHADOW} className="mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium text-white max-w-xl leading-relaxed">
           Unlimited food and drinks packages at restaurants, bars and lounges across Delhi NCR.
@@ -73,7 +73,7 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
           <div className="mt-6 sm:mt-10 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
             <button type="button" onClick={onOpenFeatured} style={SHADOW} className="text-left text-white hover:text-white">
               <span className="uppercase tracking-[0.2em] text-[12px] font-medium text-[#e3c585] block mb-0.5">Featured</span>
-              <span className="font-display text-lg sm:text-xl font-semibold">{featured.name}</span>
+              <span className="font-cg text-lg sm:text-xl font-semibold">{featured.name}</span>
               <span className="text-white/90 text-sm sm:text-[15px]">
                 {" "}
                 · {featured.area ? `${featured.area}, ` : ""}
@@ -109,7 +109,7 @@ export function HomeStats({ cityCount, lowestPrice }) {
             key={it.label}
             className={`sm:flex-1 px-4 py-5 sm:py-6 text-center ${i % 2 === 1 ? "border-l border-cg-line sm:border-l-0" : ""} ${i > 1 ? "border-t border-cg-line sm:border-t-0" : ""} ${i === items.length - 1 && items.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""}`}
           >
-            <p className={`font-display font-semibold text-cg-ink leading-tight ${it.small ? "text-lg sm:text-xl" : "text-2xl sm:text-3xl"}`}>
+            <p className={`font-cg font-semibold text-cg-ink leading-tight [font-variant-numeric:lining-nums] ${it.small ? "text-lg sm:text-xl" : "text-2xl sm:text-3xl"}`}>
               {it.value}
             </p>
             <p className="text-xs uppercase tracking-[0.14em] text-cg-muted mt-1.5">{it.label}</p>
@@ -129,12 +129,12 @@ export function HowBookingBand() {
   return (
     <section className="bg-[#1b1713] text-[#f8f5ee]" data-testid="home-how-band">
       <div className="max-w-5xl mx-auto px-5 py-16 sm:py-20">
-        <h2 className="font-display font-semibold text-3xl sm:text-4xl text-[#f8f5ee] mb-10">How booking works</h2>
+        <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-[#f8f5ee] mb-10">How booking works</h2>
         <ol className="grid sm:grid-cols-3 gap-8 sm:gap-10">
           {steps.map(([t, x], i) => (
             <li key={t} className="border-t border-[#d9b868]/50 pt-5">
-              <span className="font-display text-3xl font-semibold text-[#d9b868]">{i + 1}</span>
-              <h3 className="font-display text-xl font-semibold text-[#f8f5ee] mt-1 mb-2">{t}</h3>
+              <span className="font-cg text-3xl font-semibold text-[#d9b868]">{i + 1}</span>
+              <h3 className="font-cg text-xl font-semibold text-[#f8f5ee] mt-1 mb-2">{t}</h3>
               <p className="text-[15px] leading-relaxed text-[#f8f5ee]/80">{x}</p>
             </li>
           ))}
@@ -148,7 +148,7 @@ export function HomeClosing() {
   return (
     <section className="bg-cg-bg" data-testid="home-closing">
       <div className="max-w-3xl mx-auto px-5 py-16 sm:py-24 text-center">
-        <h2 className="font-display font-semibold text-3xl sm:text-4xl text-cg-ink mb-4">Tell us your date and group size</h2>
+        <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-cg-ink mb-4">Tell us your date and group size</h2>
         <p className="text-[16px] leading-relaxed text-cg-muted mb-8">
           We help you choose the venue, the date and the group size over call or WhatsApp.
         </p>
