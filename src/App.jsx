@@ -20,6 +20,8 @@ import { SOCIAL_LINKS, FOOTER_GROUPS } from "./siteFooter.js";
 import { whatsappContext, WhatsAppFloat, WhatsAppRow, WhatsAppFooterLink, NegotiateButton } from "./whatsapp";
 import { normalizeIndianMobile, MOBILE_ERROR } from "./phone.js";
 import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCashfree } from "./parties";
+import { useOfferFeed, applyOffer, venueBestOffer, isOfferRefusal, OFFER_ENDED_NOTICE } from "./offers";
+import { OfferTag, OfferNote } from "./offerUi";
 
 // "Find us elsewhere" — understated icon links, not a CTA. Colour is set by
 // the caller via `linkClass` so each surface keeps its own theme.
@@ -71,6 +73,9 @@ async function sb(path, { method = "GET", body, token, prefer } = {}) {
   }
   return data;
 }
+
+// Packages with a limited-time offer running right now (database clock). Works for visitors and signed-in users.
+const fetchOfferRows = () => sb("/rest/v1/rpc/get_active_venue_offers", { method: "POST", body: {} });
 
 // Retry a read that failed for a temporary reason: network error, timeout (408), rate limit (429) or a server error
 // (5xx — e.g. Postgres "canceling statement due to statement timeout" during a brief database slowdown).
@@ -481,8 +486,8 @@ const POOL_QUOTA_KINDS = ["single_malt", "whisky", "vodka", "gin", "rum", "spiri
 
 // Lowest price among a venue's published packages (RLS only returns published
 // packages to customers), or null if it has none.
-function minPackagePrice(venue) {
-  const prices = (venue?.venue_packages || []).map((p) => effectivePricePerHead(p));
+function minPackagePrice(venue, withOffer = (p) => p) {
+  const prices = (venue?.venue_packages || []).map((p) => effectivePricePerHead(withOffer(p)));
   return prices.length ? Math.min(...prices) : null;
 }
 
@@ -1025,7 +1030,7 @@ function TimeField({ value, onChange }) {
 }
 
 // Read-only pre-purchase menu view for one package.
-function ReviewMenuBody({ pkg, venue }) {
+function ReviewMenuBody({ pkg, venue, nowMs }) {
   const cats = venue?.menu_categories || [];
   const itemsForKind = (kind) =>
     cats
@@ -1099,7 +1104,11 @@ function ReviewMenuBody({ pkg, venue }) {
                 {inr(effectivePricePerHead(pkg))} / head
                 <TaxSuffix pkg={pkg} city={venue?.city} />
               </span>{" "}
-              <span className="text-emerald-600 font-semibold text-xs">({pkg.discount_percent}% off)</span>
+              {pkg.offer ? (
+                <OfferNote offer={pkg.offer} nowMs={nowMs} />
+              ) : (
+                <span className="text-emerald-600 font-semibold text-xs">({pkg.discount_percent}% off)</span>
+              )}
             </p>
           ) : (
             <p className="text-sm text-ink font-medium">
@@ -1831,6 +1840,7 @@ function ReceiptBody({ booking, amountPaid, paymentRef, onFinalize }) {
 
         <Row k="Venue" v={b.venues?.name} />
         <Row k="Package" v={b.venue_packages?.name} />
+        {Number(b.offer_percent) > 0 && <Row k="Limited-time offer" v={`${Number(b.offer_percent)}% off applied`} />}
         <Row
           k="Event"
           v={[fmtDate(b.event_date), b.slot, fmtTime(b.event_time)].filter(Boolean).join("   ")}
@@ -2278,6 +2288,14 @@ export default function App() {
     const id = setInterval(() => setNowTick(Date.now()), 30000);
     return () => clearInterval(id);
   }, []);
+
+  // Limited-time offers: one shared feed (database clock) used by every screen. withOffer() prices a package at the
+  // larger of its saved discount and the running offer; the server still decides the real price.
+  const offerFeed = useOfferFeed(fetchOfferRows);
+  const withOffer = (p) => applyOffer(p, offerFeed.state, offerFeed.nowMs);
+  const [offerRefusal, setOfferRefusal] = useState(""); // the server's "offer no longer available" message
+  const [checkoutOfferSeen, setCheckoutOfferSeen] = useState(null); // offer id showing on the booking form
+  const [offerEndedNotice, setOfferEndedNotice] = useState(false);
 
   // /about, /terms, /privacy, /refund and /contact are real URLs (also served as static HTML by scripts/make-about.mjs);
   // every other screen keeps the app's own screen state
@@ -3558,6 +3576,8 @@ export default function App() {
           contact_mobile: mobile,
           contact_email: form.contact_email.trim(),
           special_request: form.special_request.trim() || null,
+          // the offer the customer was looking at (only when one was showing); the server decides the real price
+          ...(selectedOfferId ? { quoted_offer_id: selectedOfferId } : {}),
         },
       });
       if (form.addon_ids.length > 0) {
@@ -3581,7 +3601,14 @@ export default function App() {
       }
       setSubmitted(row);
     } catch (e) {
-      setSubmitError(e.message);
+      if (isOfferRefusal(e.message)) {
+        // Nothing was booked. Refresh the offers (and so the prices), then show the server's message, which already
+        // contains the new total. The customer decides whether to submit again; we never resubmit for them.
+        await offerFeed.refresh();
+        setOfferRefusal(e.message);
+      } else {
+        setSubmitError(e.message);
+      }
     } finally {
       setSubmitLoading(false);
     }
@@ -3596,7 +3623,25 @@ export default function App() {
       : null;
   // Live preview near the date/time fields — updates as soon as both are filled,
   // independent of guest count (unlike `preview` above, used in the summary panel).
-  const selectedPackage = selectedVenue?.venue_packages?.find((p) => p.id === form.package_id);
+  const selectedPackageRaw =selectedVenue?.venue_packages?.find((p) => p.id === form.package_id);
+  const selectedPackage = selectedPackageRaw ? withOffer(selectedPackageRaw) : selectedPackageRaw;
+  const selectedOfferId = selectedPackage?.offer?.offer_id || null;
+  // The booking form remembers which offer it was showing. If that offer stops applying while the customer is still
+  // on the form (it ended), say so in one line; the prices have already gone back to normal.
+  useEffect(() => {
+    if (screen !== "request") {
+      setCheckoutOfferSeen(null);
+      setOfferEndedNotice(false);
+      return;
+    }
+    if (selectedOfferId) {
+      setCheckoutOfferSeen(selectedOfferId);
+      setOfferEndedNotice(false);
+    } else if (checkoutOfferSeen) {
+      setOfferEndedNotice(true);
+      setCheckoutOfferSeen(null);
+    }
+  }, [screen, selectedOfferId, checkoutOfferSeen]);
   const negotiateGuests = (Number(form.male_count) || 0) + (Number(form.female_count) || 0);
   const selectedBookingType = bookingTypes.find((t) => t.id === form.booking_type_id);
 
@@ -3612,7 +3657,7 @@ export default function App() {
   };
 
   const cheapestPrice = (v) =>
-    v.venue_packages?.length ? Math.min(...v.venue_packages.map((p) => effectivePricePerHead(p))) : Infinity;
+    v.venue_packages?.length ? Math.min(...v.venue_packages.map((p) => effectivePricePerHead(withOffer(p)))) : Infinity;
 
   const visibleVenues = venues
     .filter((v) => !selectedCity || v.city === selectedCity)
@@ -4132,10 +4177,10 @@ export default function App() {
                     {venues[heroIndex % venues.length].area ? `${venues[heroIndex % venues.length].area}, ` : ""}
                     {venues[heroIndex % venues.length].city}
                   </p>
-                  {minPackagePrice(venues[heroIndex % venues.length]) != null && (
+                  {minPackagePrice(venues[heroIndex % venues.length], withOffer) != null && (
                     <p className="text-sm text-amber font-semibold mt-1">
                       Unlimited packages from{" "}
-                      {inr(minPackagePrice(venues[heroIndex % venues.length]))} / head
+                      {inr(minPackagePrice(venues[heroIndex % venues.length], withOffer))} / head
                     </p>
                   )}
                 </div>
@@ -4299,11 +4344,15 @@ export default function App() {
                           </a>
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                          {minPackagePrice(v) != null && (
+                          {minPackagePrice(v, withOffer) != null && (
                             <p className="text-sm font-semibold text-amber">
-                              From {inr(minPackagePrice(v))} / head
+                              From {inr(minPackagePrice(v, withOffer))} / head
                             </p>
                           )}
+                          {(() => {
+                            const best = venueBestOffer(v, offerFeed.state, offerFeed.nowMs);
+                            return best ? <OfferTag percent={best.percent} endsAtMs={best.endsAtMs} nowMs={offerFeed.nowMs} /> : null;
+                          })()}
                           {reviewCount > 0 && (
                             <p className="text-xs text-haze">
                               ★ {avgRating.toFixed(1)} ({reviewCount})
@@ -4483,7 +4532,9 @@ export default function App() {
             <div className="flex flex-col gap-3 mt-8">
               {[...(selectedVenue.venue_packages || [])]
                 .sort((a, b) => (isPackageFeatured(b) ? 1 : 0) - (isPackageFeatured(a) ? 1 : 0))
-                .map((p) => (
+                .map((p0) => {
+                const p = withOffer(p0);
+                return (
                 <div
                   key={p.id}
                   className={`rounded-2xl p-4 flex items-start justify-between gap-4 bg-surface border shadow-card motion-ease ${
@@ -4579,9 +4630,13 @@ export default function App() {
                           / head
                           <TaxSuffix pkg={p} city={selectedVenue.city} />
                         </span>
-                        <span className="block text-emerald-500 font-semibold text-xs">
-                          {p.discount_percent}% off
-                        </span>
+                        {p.offer ? (
+                          <OfferNote offer={p.offer} nowMs={offerFeed.nowMs} />
+                        ) : (
+                          <span className="block text-emerald-500 font-semibold text-xs">
+                            {p.discount_percent}% off
+                          </span>
+                        )}
                       </p>
                     ) : (
                       <p className="font-semibold text-amber">
@@ -4603,14 +4658,15 @@ export default function App() {
                     <button
                       type="button"
                       className="border border-amber/50 text-amber font-medium hover:bg-amber/10 text-sm px-4 py-2 rounded-xl transition"
-                      onClick={() => setReviewPkg(p)}
+                      onClick={() => setReviewPkg(p0)}
                     >
                       Drinks Included
                     </button>
-                    <NegotiateButton venue={selectedVenue} pkg={p} guests={negotiateGuests} date={form.event_date} />
+                    <NegotiateButton venue={selectedVenue} pkg={p0} guests={negotiateGuests} date={form.event_date} />
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <VenueReviews venue={selectedVenue} />
@@ -4638,6 +4694,10 @@ export default function App() {
                 </span>
               </div>
               <PriceNote pkg={selectedPackage} city={selectedVenue.city} className="text-xs text-haze/70 mt-1.5 text-right" />
+              {selectedPackage?.offer && <OfferNote offer={selectedPackage.offer} nowMs={offerFeed.nowMs} className="mt-1.5 text-right" />}
+              {offerEndedNotice && (
+                <p className="text-xs text-amber mt-2 text-right" data-testid="offer-ended-notice">{OFFER_ENDED_NOTICE}</p>
+              )}
             </div>
 
             <form onSubmit={submitRequest} className="flex flex-col gap-4">
@@ -4871,12 +4931,20 @@ export default function App() {
               {headcountNum > 0 && preview && (
                 <div className="bg-surface border border-white/10 rounded-2xl p-4 text-sm">
                   <h3 className="font-display font-semibold text-ink mb-2">Booking summary</h3>
-                  {selectedPackage?.discount_percent > 0 && (
-                    <p className="text-xs text-emerald-500 font-semibold mb-1">
-                      {selectedPackage.discount_percent}% off — {inr(selectedPackage.price_per_head)} per
+                  {selectedPackage?.offer ? (
+                    <p className="text-xs text-emerald-500 font-semibold mb-1" data-testid="offer-summary-line">
+                      Limited-time offer: {selectedPackage.offer.percent}% off — {inr(selectedPackage.price_per_head)} per
                       person before the offer
                     </p>
+                  ) : (
+                    selectedPackage?.discount_percent > 0 && (
+                      <p className="text-xs text-emerald-500 font-semibold mb-1">
+                        {selectedPackage.discount_percent}% off — {inr(selectedPackage.price_per_head)} per
+                        person before the offer
+                      </p>
+                    )
                   )}
+                  {offerEndedNotice && <p className="text-xs text-amber mb-1">{OFFER_ENDED_NOTICE}</p>}
                   <BookingSummaryLines
                     pkg={selectedPackage}
                     venue={selectedVenue}
@@ -5295,6 +5363,12 @@ export default function App() {
                                 <dt className="text-haze">Package</dt>
                                 <dd className="text-right">{b.venue_packages?.name}</dd>
                               </div>
+                              {Number(b.offer_percent) > 0 && (
+                                <div className="flex justify-between gap-4" data-testid="booking-offer-line">
+                                  <dt className="text-haze">Limited-time offer</dt>
+                                  <dd className="text-right text-emerald-500 font-medium">{Number(b.offer_percent)}% off applied</dd>
+                                </div>
+                              )}
                               <div className="flex justify-between gap-4 border-t border-white/10 pt-1 mt-1">
                                 <dt className="text-haze">
                                   {b.deposit_tier === "full" ? "Full payment" : b.deposit_tier === "50pct" ? "50% deposit" : "20% deposit"} due now
@@ -5918,9 +5992,25 @@ export default function App() {
 
       {reviewPkg && screen === "venue" && selectedVenue && (
         <Modal title={`${reviewPkg.name} — what's on the menu`} onClose={() => setReviewPkg(null)}>
-          <ReviewMenuBody pkg={reviewPkg} venue={selectedVenue} />
+          <ReviewMenuBody pkg={withOffer(reviewPkg)} venue={selectedVenue} nowMs={offerFeed.nowMs} />
           <div className="mt-4 flex justify-end">
             <NegotiateButton venue={selectedVenue} pkg={reviewPkg} guests={negotiateGuests} date={form.event_date} />
+          </div>
+        </Modal>
+      )}
+
+      {offerRefusal && (
+        <Modal title="This offer has ended" onClose={() => setOfferRefusal("")}>
+          <p className="text-sm text-ink" data-testid="offer-refusal-message">{offerRefusal}</p>
+          <p className="text-xs text-haze mt-2">Nothing has been booked. Check the updated prices on the form, then submit again if you would like to go ahead.</p>
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setOfferRefusal("")}
+              className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl hover:brightness-110 transition"
+            >
+              OK
+            </button>
           </div>
         </Modal>
       )}
