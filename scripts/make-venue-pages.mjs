@@ -446,6 +446,9 @@ function topBrands(p, n = 4) {
 const joinList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+// Deposit rule, word for word as on the other landing pages and the home page.
+const DEPOSIT_RULE = "20% when your event is more than 72 hours (3 days) away, and 50% when it is 72 hours or less away.";
+
 // Shared FAQ facts — the only claims the FAQ makes.
 const FAQ = {
   duration: (topic) => [`How long does ${topic} last, and is GST included?`, "Each package runs for 3 hours. The price is per person and GST is included."],
@@ -564,19 +567,58 @@ const LANDINGS = [
   },
   {
     path: "/office-party-packages-delhi-ncr/",
-    h1: "Corporate Party Venues in Delhi NCR",
-    title: "Office Party Venues in Delhi NCR – Packages | PAXO",
-    desc: (c) => `Corporate party venues for office parties & team outings in Delhi NCR, with prices, photos & liquor brands: ${c.pkgText} at ${c.venuesText} from ${c.from} per person.`,
+    h1: "Corporate & Office Party Packages in Delhi NCR",
+    title: "Corporate & Office Party Packages in Delhi NCR | PAXO",
+    desc: (c) => `Corporate, office and team party packages in Delhi NCR: ${c.pkgText} at ${c.venuesText} from ${c.from} per person. Companies book a venue's unlimited food and drinks package through PAXO.`,
     matchPkg: () => true,
     sortByCity: true,
-    topic: "an office party package",
-    wa: "an office party / team outing",
-    faq: (t) => [FAQ.book(), FAQ.duration(t), FAQ.deposit(), FAQ.minGuests("an office party package"), FAQ.dj(), FAQ.brands()],
-    intro: (c) => [
-      `Organising a team outing, quarter-end celebration or farewell? The hardest part is usually not finding a venue but getting a clear, fixed cost that finance will sign off. Office party packages solve that: a per-person price for unlimited food, and drinks if you want them, for a set session, with GST included in the price.`,
-      `This page lists ${c.pkgText} at ${c.venuesText} across ${c.cities}, grouped by city so you can pick somewhere close to the office, starting from ${c.from} per person. Food-only packages are a safe choice for mixed teams and daytime events, while alcohol packages suit evening celebrations. Each row shows the price after any running offer, whether alcohol is included, the key brands and the minimum group size.`,
-      `Booking through PAXO keeps the paperwork simple: you deal with one contact on WhatsApp and you get an official receipt for your booking, which makes reimbursement and approvals easier. Share this page with your team to shortlist a venue, open the venue pages for the full menus, then message us with your date and headcount and we will take it from there.`,
+    topic: "a corporate party package",
+    wa: "a corporate / office party",
+    // Own FAQ: only the facts PAXO can stand behind (booking flow, help choosing, deposit rule, balance at the venue).
+    faq: () => [
+      ["How do I book a corporate party?", "Choose a package from the table on this page, send one request with your date, time and group size, and the venue confirms it. PAXO can help you choose the venue, the date and the group size over call or WhatsApp."],
+      ["Are there non-alcoholic options for a team party?", "The Alcohol column in the table shows which packages include alcohol. PAXO also has a page of non-alcoholic party packages with unlimited food and soft drinks."],
+      ["How much deposit does a corporate party need?", `The deposit is ${DEPOSIT_RULE} The balance is paid at the venue.`],
+      ["How many days ahead should I book?", "The deposit is 20% when your event is more than 72 hours (3 days) away, and 50% when it is 72 hours or less away. Send your request as early as you can, so there is time to compare venues and agree the group size."],
+      ["Does PAXO help choose the venue?", "Yes. PAXO helps your company choose the venue, the date and the group size over call or WhatsApp. The balance is paid at the venue."],
     ],
+    intro: (c) => [
+      `Planning a corporate party, an office party or a team party in Delhi NCR? Companies book a venue's unlimited food and drinks package through PAXO: choose a package, send one request with your date, time and group size, and the venue confirms it.`,
+      `This page lists ${c.pkgText} at ${c.venuesText} across ${c.cities}, grouped by city so you can pick somewhere close to the office, starting from ${c.from} per person. Each row shows the price per person, whether alcohol is included, the key brands and the minimum group size.`,
+      `PAXO helps your company choose the venue, the date and the group size over call or WhatsApp. The balance is paid at the venue, and you get an official receipt. Open any venue page for its full menu, then message us with your date and headcount.`,
+    ],
+    // Extra sections, placed after the packages table and before the shared "How to book" section.
+    sections: (c) => {
+      const li = (t, x) => `<li><strong>${esc(t)}</strong> ${esc(x)}</li>`;
+      return `
+<h2>How companies book a party on PAXO</h2>
+<ol>
+${[
+  li("Choose a package.", "Compare the packages in the table above by price per person, what is included and the minimum group size."),
+  li("Send one request.", "Share your date, time and group size once, and PAXO sends it to the venue."),
+  li("The venue confirms.", "PAXO can help you choose the venue, the date and the group size over call or WhatsApp."),
+  li("Pay the deposit.", `A deposit confirms your booking: ${DEPOSIT_RULE}`),
+  li("Pay the balance at the venue.", "The balance is paid at the venue, and you get an official receipt."),
+].join("\n")}
+</ol>
+<h2>What to compare for a team party</h2>
+<ul>
+${[
+  li("Price per head.", "Every row shows one price per person, so you can set it against your budget."),
+  li("What the package includes.", "Open the venue page to see the full menu and what each package covers."),
+  li("Food only, drinks, premium liquor or non-alcoholic.", "The Alcohol column shows which packages include alcohol, and the brands are listed for those that do."),
+  li("Venue area.", `The venues are in ${c.cities}${c.areas ? `, in areas including ${c.areas}` : ""}. Pick one that is easy for your team to reach.`),
+  li("Group size.", "Each package shows a minimum number of guests. Check it against the size of your team."),
+].join("\n")}
+</ul>
+<h2>Corporate party packages by type</h2>
+<ul>
+<li><a href="/unlimited-drinks-packages-delhi-ncr/">Unlimited drinks packages</a>: pay one price per person and enjoy drinks for the whole booking.</li>
+<li><a href="/premium-liquor-packages-delhi-ncr/">Premium liquor packages</a>: premium brands for a bigger night out.</li>
+<li><a href="/non-alcoholic-party-packages-delhi-ncr/">Non-alcoholic party packages</a>: unlimited food and soft drinks for every guest.</li>
+</ul>
+`;
+    },
   },
 ];
 
@@ -645,6 +687,7 @@ ${rows
   .join("\n")}
 </tbody></table></div>`;
   }
+  if (def.sections) body += def.sections(ctx);
   body += `
 <h2>How to book</h2>
 <p class="muted">Message PAXO on WhatsApp at <a href="${esc(waLink(waText))}">${WHATSAPP_LABEL}</a> with your date, number of guests and the package you like. A deposit confirms your booking: 20% when your event is more than 72 hours (3 days) away, and 50% when it is 72 hours or less away. The balance is paid at the venue, and you get an official receipt. You can also open any venue above to see its photos and full menu.</p>
