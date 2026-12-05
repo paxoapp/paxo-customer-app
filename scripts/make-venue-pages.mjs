@@ -113,7 +113,7 @@ function poolByKind(p) {
 }
 
 const CSS = `
-:root{--bg:#efebe2;--card:#f8f5ee;--line:#ddd3bf;--text:#1b1713;--muted:#4a4236;--gold:#c9a24f;--goldtext:#7a5c24;--shadow:0 12px 30px -20px rgba(27,23,19,.35)}
+:root{--bg:#efebe2;--card:#f8f5ee;--line:#ddd3bf;--text:#1b1713;--muted:#4a4236;--gold:#ecbe3e;--goldtext:#7a5a00;--maroon:#800020;--shadow:0 12px 30px -20px rgba(27,23,19,.35)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
 a{color:var(--goldtext)}
@@ -135,10 +135,10 @@ h3{font-size:19px;margin:0 0 4px}
 .photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--card)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .btn{display:inline-block;padding:11px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px}
-.btn.gold{background:var(--gold);color:#1b1713}
+.btn.gold{background:var(--gold);color:#1b1713;box-shadow:0 6px 16px rgba(236,190,62,.4)}
 .btn.gold:hover{background:#d4b062;color:#1b1713}
-.btn.ghost{border:1px solid var(--goldtext);color:var(--goldtext);background:transparent}
-.btn.ghost:hover{background:rgba(201,162,79,.18);color:var(--goldtext)}
+.btn.ghost{border:1px solid var(--maroon);color:var(--maroon);background:transparent}
+.btn.ghost:hover{background:rgba(128,0,32,.08);color:var(--maroon)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
 .price{font-size:22px;font-weight:700;color:var(--goldtext);font-variant-numeric:lining-nums}
 .price s{font-size:15px;color:var(--muted);font-weight:500;margin-left:6px}

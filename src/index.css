@@ -258,7 +258,7 @@
   box-shadow: 0 22px 40px -24px rgba(27, 23, 19, 0.55);
 }
 .cg-focus:focus-visible {
-  outline: 2px solid #7a5c24;
+  outline: 2px solid rgb(var(--paxo-gold-text-rgb));
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -275,6 +275,17 @@
    so the sign-in screens and anything outside the shell are unchanged. The app shell carries .theme-cream; the footer
    carries .theme-dark to stay dark. Everything below remaps the few hard-coded colours that only work on dark. */
 :root {
+  /* Maroon + Gold brand tokens (Tailwind names: paxo-gold, paxo-goldtext, paxo-maroon, paxo-maroondeep, paxo-maroonsoft,
+     paxo-soon; cg-gold / cg-goldtext / cg-golddark read the same values). Gold text on cream uses the darker gold-text
+     token: #ECBE3E itself is too light to read on cream (1.6:1). */
+  --paxo-gold-rgb: 236 190 62; /* #ECBE3E */
+  --paxo-gold-text-rgb: 122 90 0; /* #7A5A00, 5.4:1 on cream */
+  --paxo-maroon-rgb: 128 0 32; /* #800020 */
+  --paxo-maroon-deep: #5e0f1e;
+  --paxo-maroon-soft: #e8c9cf;
+  --paxo-soon-bg: #fbe9b8;
+  --paxo-ink: #1b1713;
+  --paxo-gold-shadow: 0 6px 16px rgba(236, 190, 62, 0.4);
   --c-base: 23 13 11;
   --c-surface: 34 20 16;
   --c-amber: 245 166 35;
@@ -284,7 +295,7 @@
 .theme-cream {
   --c-base: 239 235 226;
   --c-surface: 248 245 238;
-  --c-amber: 122 92 36; /* gold text on cream, 5:1 */
+  --c-amber: var(--paxo-gold-text-rgb); /* gold text on cream, 5.4:1 */
   --c-ink: 27 23 19;
   --c-haze: 74 66 54;
 }
@@ -310,13 +321,25 @@
 }
 /* gold buttons keep a bright gold fill with dark text */
 .theme-cream .bg-amber {
-  background-color: #c9a24f;
+  background-color: rgb(var(--paxo-gold-rgb));
+}
+/* gold buttons: soft gold shadow, a little brighter on hover */
+.paxo-gold-btn,
+.theme-cream button.bg-amber:not(:disabled),
+.theme-cream a.bg-amber {
+  box-shadow: var(--paxo-gold-shadow);
+}
+.paxo-gold-btn:hover {
+  filter: brightness(1.06);
 }
 .theme-cream .theme-dark .bg-amber {
   background-color: rgb(245 166 35);
 }
+/* selected filter chips (My requests tabs, Parties filters): maroon with white text */
 .theme-cream .bg-ink.text-\[\#170D0B\] {
-  color: #f8f5ee;
+  background-color: rgb(var(--paxo-maroon-rgb));
+  border-color: rgb(var(--paxo-maroon-rgb));
+  color: #fff;
 }
 /* white hairlines and tints were made for dark: use warm hairlines on cream */
 .theme-cream .border-white\/5 { border-color: #e7dfcd; }
@@ -351,7 +374,7 @@
 /* ---- Cream form controls: every input/select/textarea in the cream shell becomes a cream card field ---- */
 .theme-cream {
   color-scheme: light;
-  accent-color: #c9a24f;
+  accent-color: rgb(var(--paxo-gold-rgb));
 }
 .theme-cream input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 .theme-cream textarea,
@@ -369,8 +392,8 @@
 .theme-cream textarea:focus,
 .theme-cream select:focus {
   outline: none;
-  border-color: #c9a24f;
-  box-shadow: 0 0 0 3px rgb(201 162 79 / 0.28);
+  border-color: rgb(var(--paxo-gold-rgb));
+  box-shadow: 0 0 0 3px rgb(var(--paxo-gold-rgb) / 0.28);
 }
 .theme-cream input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 40px #f8f5ee inset;

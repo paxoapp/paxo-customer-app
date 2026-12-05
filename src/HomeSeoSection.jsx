@@ -34,7 +34,7 @@ export default function HomeSeoSection() {
           <li key={c.href}>
             <a
               href={c.href}
-              className="inline-block border border-cg-goldtext/60 bg-cg-card text-cg-goldtext text-[16px] font-medium px-4 py-2 rounded-full hover:bg-cg-gold/20"
+              className="inline-block border border-paxo-maroon bg-cg-card text-paxo-maroon text-[16px] font-medium px-4 py-2 rounded-full hover:bg-paxo-maroon/10"
             >
               {c.label}
             </a>

@@ -11,7 +11,7 @@ export function OfferTag({ percent, endsAtMs, nowMs, variant }) {
     <span
       className={
         variant === "cream"
-          ? "inline-flex items-center text-[13px] font-bold text-white bg-[#b91c1c] rounded-md px-2.5 py-1 leading-tight shadow-sm"
+          ? "inline-flex items-center text-[13px] font-bold text-white bg-paxo-maroon rounded-md px-2.5 py-1 leading-tight shadow-sm"
           : "inline-block text-[10px] font-semibold text-[#170D0B] bg-amber rounded px-2 py-0.5 leading-tight"
       }
       data-testid="offer-tag"
