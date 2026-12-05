@@ -952,8 +952,8 @@ function TimeField({ value, onChange }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-left focus:outline-none focus:border-amber/60 ${
-          label ? "text-ink" : "text-haze/50"
+        className={`bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-left focus:outline-none focus:border-amber/60 ${
+          label ? "text-ink" : "text-haze"
         }`}
       >
         {label || "Select time"}
@@ -2134,10 +2134,10 @@ function BookingStepper({ stage }) {
             ? "bg-amber text-[#170D0B] border-amber step-active-glow"
             : state === "done"
             ? "bg-haze/25 text-ink border-haze/40"
-            : "bg-transparent text-haze/60 border-white/15";
+            : "bg-transparent text-haze border-white/15";
         const line = i < stage ? "bg-haze/40" : "bg-white/10";
         const text =
-          state === "current" ? "text-amber font-semibold" : state === "done" ? "text-haze" : "text-haze/50";
+          state === "current" ? "text-amber font-semibold" : state === "done" ? "text-haze" : "text-haze";
         return (
           <li key={label} className="flex-1 flex flex-col items-center">
             <div className="flex items-center w-full">
@@ -3860,14 +3860,14 @@ export default function App() {
             </button>
           </p>
 
-          <p className="text-center text-xs text-haze/60 mt-4">
+          <p className="text-center text-xs text-haze mt-4">
             Own a venue?{" "}
             <a href="https://partner.mypaxo.in" className="text-haze hover:text-ink transition-colors">
               Become a Partner
             </a>
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2" data-testid="legal-links-bar">
-            <LegalLinks />
+            <LegalLinks className="text-xs text-haze hover:text-amber transition-colors" />
           </div>
         </div>
       </div>
@@ -3990,7 +3990,7 @@ export default function App() {
             </form>
           )}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2" data-testid="legal-links-bar">
-            <LegalLinks />
+            <LegalLinks className="text-xs text-haze hover:text-amber transition-colors" />
           </div>
         </div>
       </div>
@@ -4031,7 +4031,7 @@ export default function App() {
             </button>
           </form>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2" data-testid="legal-links-bar">
-            <LegalLinks />
+            <LegalLinks className="text-xs text-haze hover:text-amber transition-colors" />
           </div>
         </div>
       </div>
@@ -4569,7 +4569,7 @@ export default function App() {
                       )}
                     </div>
                     <p className="text-sm text-haze">{p.description}</p>
-                    <p className="text-xs text-haze/70 mt-1">
+                    <p className="text-xs text-haze mt-1">
                       {p.min_headcount}–{p.max_headcount || "∞"} guests
                       {p.duration_hours ? `   ${p.duration_hours} hrs` : ""}
                     </p>
@@ -4665,7 +4665,7 @@ export default function App() {
                         </span>
                       </p>
                     )}
-                    <PriceNote pkg={p} city={selectedVenue.city} className="text-xs text-haze/70 -mt-1" />
+                    <PriceNote pkg={p} city={selectedVenue.city} className="text-xs text-haze -mt-1" />
                     <button
                       disabled={selectedVenue.on_hold}
                       className="bg-amber text-[#170D0B] text-sm font-semibold px-4 py-2 rounded-xl hover:brightness-110 motion-press disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100"
@@ -4711,7 +4711,7 @@ export default function App() {
                   <TaxSuffix pkg={selectedPackage} city={selectedVenue.city} />
                 </span>
               </div>
-              <PriceNote pkg={selectedPackage} city={selectedVenue.city} className="text-xs text-haze/70 mt-1.5 text-right" />
+              <PriceNote pkg={selectedPackage} city={selectedVenue.city} className="text-xs text-haze mt-1.5 text-right" />
               {selectedPackage?.offer && <OfferNote offer={selectedPackage.offer} nowMs={offerFeed.nowMs} className="mt-1.5 text-right" />}
               {offerEndedNotice && (
                 <p className="text-xs text-amber mt-2 text-right" data-testid="offer-ended-notice">{OFFER_ENDED_NOTICE}</p>
@@ -4771,7 +4771,8 @@ export default function App() {
                 <label className="text-sm font-medium block mb-1">Occasion</label>
                 <Select
                   ariaLabel="Occasion"
-                  className="bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-ink focus:outline-none focus:border-amber/60"
+                  placeholderClassName="text-haze"
+                  className="bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-ink focus:outline-none focus:border-amber/60"
                   value={form.booking_type_id}
                   onChange={(v) => setForm({ ...form, booking_type_id: v })}
                   options={[
@@ -4834,7 +4835,7 @@ export default function App() {
                   </span>
                 </div>
               ) : (
-                <p className="text-xs text-haze/60">Pick an event date &amp; time above to see your deposit.</p>
+                <p className="text-xs text-haze">Pick an event date &amp; time above to see your deposit.</p>
               )}
 
               <div className="grid grid-cols-2 gap-3">
@@ -5371,7 +5372,7 @@ export default function App() {
                                 <dd className="text-right">
                                   {b.venues?.name}
                                   {(b.venues?.area || b.venues?.city) && (
-                                    <span className="block text-xs text-haze/70">
+                                    <span className="block text-xs text-haze">
                                       {[b.venues?.area, b.venues?.city].filter(Boolean).join(", ")}
                                     </span>
                                   )}
@@ -5520,7 +5521,7 @@ export default function App() {
                         {b.status === "confirmed" && (
                           <div className="mt-3 border border-white/10 rounded-xl p-3">
                             <p className="text-xs font-semibold text-haze mb-1">Guest count</p>
-                            <p className="text-xs text-haze/70">
+                            <p className="text-xs text-haze">
                               Booked for {b.headcount} guests. If additional guests attend beyond your
                               confirmed headcount, extra charges may apply as per the venue's policy.
                               Your final bill, covering the remaining balance and any such charges,
@@ -5542,7 +5543,7 @@ export default function App() {
                                   can't be cancelled online. Please contact PAXO support for any assistance.
                                 </p>
                               ) : !editable ? (
-                                <p className="text-xs text-haze/70">
+                                <p className="text-xs text-haze">
                                   Changes are no longer available this close to your event — please contact PAXO support for
                                   any assistance.
                                 </p>
@@ -5980,14 +5981,14 @@ export default function App() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10">
             {FOOTER_GROUPS.map((g) => (
               <nav key={g.title} aria-label={g.title}>
-                <p className="text-[11px] uppercase tracking-widest text-haze/40 mb-3">{g.title}</p>
+                <p className="text-[11px] uppercase tracking-widest text-haze/85 mb-3">{g.title}</p>
                 <ul className="flex flex-col gap-2">
                   {g.links.map((l) => (
                     <li key={l.href}>
                       <a
                         href={l.href}
                         onClick={l.key ? (e) => { e.preventDefault(); setScreen(l.key); } : undefined}
-                        className="text-sm text-haze/60 hover:text-amber transition-colors"
+                        className="text-sm text-haze/85 hover:text-amber transition-colors"
                         data-testid={l.key ? `footer-${l.key}` : undefined}
                       >
                         {l.label}
@@ -6000,10 +6001,10 @@ export default function App() {
           </div>
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-              <SocialLinks linkClass="text-haze/40 hover:text-amber" />
+              <SocialLinks linkClass="text-haze/85 hover:text-amber" />
               <WhatsAppFooterLink />
             </div>
-            <p className="text-xs text-haze/40">© {new Date().getFullYear()} PAXO</p>
+            <p className="text-xs text-haze/85">© {new Date().getFullYear()} PAXO</p>
           </div>
         </div>
       </footer>
@@ -6079,7 +6080,7 @@ export default function App() {
       {(() => {
         const ctx = whatsappContext({ screen, selectedVenue, myBookings, yourMenuId, receiptId, refundReceiptId });
         const findVisible = screen !== "auth" && screen !== "setNewPassword" && venues.length > 0;
-        return <WhatsAppFloat message={ctx.message} pageType={ctx.pageType} aboveFind={findVisible} hasTabBar={!!session} />;
+        return <WhatsAppFloat message={ctx.message} pageType={ctx.pageType} aboveFind={findVisible} hasTabBar={!!session} liftForForm={screen === "request" && !submitted} />;
       })()}
 
       {quizOpen && (
@@ -6112,7 +6113,7 @@ export default function App() {
                 key={key}
                 type="button"
                 className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-xs ${
-                  active ? "text-amber" : "text-haze/70"
+                  active ? "text-amber" : "text-haze"
                 }`}
                 onClick={() => setScreen(key)}
               >

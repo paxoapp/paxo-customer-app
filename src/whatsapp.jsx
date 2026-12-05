@@ -63,9 +63,15 @@ export function WhatsAppIcon({ className = "w-6 h-6" }) {
 
 // Floating button, bottom-right on every page. Below the sm breakpoint it is the only floating button ("Find my venue" is
 // hidden there) and sits above the mobile bottom tab bar when signed in. From sm up it sits ABOVE "Find my venue".
-export function WhatsAppFloat({ message, pageType, aboveFind, hasTabBar }) {
+// liftForForm: on the booking request form (phones only) it sits higher, clear of the terms checkbox and Submit button
+// when they come into view above the tab bar.
+export function WhatsAppFloat({ message, pageType, aboveFind, hasTabBar, liftForForm }) {
   const pos = `${
-    hasTabBar ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
+    liftForForm
+      ? "bottom-[calc(13.5rem+env(safe-area-inset-bottom))]"
+      : hasTabBar
+        ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+        : "bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
   } ${aboveFind ? "sm:bottom-20" : "sm:bottom-6"}`;
   return (
     <a
@@ -75,7 +81,7 @@ export function WhatsAppFloat({ message, pageType, aboveFind, hasTabBar }) {
       aria-label="Chat with PAXO on WhatsApp"
       data-testid="whatsapp-float"
       data-page-type={pageType}
-      className={`fixed z-30 right-5 ${pos} h-12 min-w-[3rem] sm:pl-4 sm:pr-5 justify-center rounded-full bg-[#25D366] text-white shadow-hero ring-1 ring-white/20 flex items-center gap-2 text-sm font-semibold hover:brightness-110 transition`}
+      className={`fixed z-30 right-5 ${pos} h-12 min-w-[3rem] sm:pl-4 sm:pr-5 justify-center rounded-full bg-[#107C41] text-white shadow-hero ring-1 ring-white/20 flex items-center gap-2 text-sm font-semibold hover:brightness-110 transition`}
     >
       <WhatsAppIcon className="w-6 h-6 shrink-0" />
       <span className="hidden sm:inline">Chat with us</span>
@@ -108,7 +114,7 @@ export function WhatsAppFooterLink() {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="whatsapp-footer"
-      className="inline-flex items-center gap-1.5 text-xs text-haze/60 hover:text-[#25D366] transition-colors"
+      className="inline-flex items-center gap-1.5 text-xs text-haze/85 hover:text-[#25D366] transition-colors"
     >
       <WhatsAppIcon className="w-4 h-4" />
       Chat with us on WhatsApp
