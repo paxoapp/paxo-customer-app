@@ -327,7 +327,7 @@ function MyBookingSummary({ mine, party, receipts, onViewReceipt }) {
         <p className="text-xs text-haze mt-2">There is no cancel option. The 30% deposit is non-refundable.</p>
       )}
       {Array.isArray(receipts) && receipts.length > 0 && (
-        <button type="button" onClick={onViewReceipt} className="mt-3 rounded-full border border-amber/60 text-amber font-semibold px-4 py-1.5 text-sm" data-testid="party-view-receipt">
+        <button type="button" onClick={onViewReceipt} className="mt-3 rounded-full border border-paxo-maroon text-paxo-maroon font-semibold px-4 py-1.5 text-sm" data-testid="party-view-receipt">
           View receipt
         </button>
       )}

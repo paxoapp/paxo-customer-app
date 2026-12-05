@@ -19,9 +19,18 @@ export default {
           muted: "#4a4236",
           card: "#f8f5ee",
           line: "#ddd3bf",
-          gold: "#c9a24f",
-          goldtext: "#7a5c24",
-          golddark: "#d9b868",
+          gold: "rgb(var(--paxo-gold-rgb) / <alpha-value>)", // #ECBE3E
+          goldtext: "rgb(var(--paxo-gold-text-rgb) / <alpha-value>)", // #7A5A00, gold text on cream
+          golddark: "rgb(var(--paxo-gold-rgb) / <alpha-value>)", // gold on dark backgrounds
+        },
+        // Maroon + Gold brand tokens (values in src/index.css :root).
+        paxo: {
+          gold: "rgb(var(--paxo-gold-rgb) / <alpha-value>)",
+          goldtext: "rgb(var(--paxo-gold-text-rgb) / <alpha-value>)",
+          maroon: "rgb(var(--paxo-maroon-rgb) / <alpha-value>)",
+          maroondeep: "var(--paxo-maroon-deep)",
+          maroonsoft: "var(--paxo-maroon-soft)",
+          soon: "var(--paxo-soon-bg)",
         },
       },
       fontFamily: {

@@ -31,7 +31,7 @@ export function NegotiateButton({ venue, pkg, guests, date, className = "" }) {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="negotiate-price"
-      className={`inline-block text-center border border-amber/50 text-amber font-medium hover:bg-amber/10 text-sm px-4 py-2 rounded-xl transition ${className}`}
+      className={`inline-block text-center border border-paxo-maroon text-paxo-maroon font-medium hover:bg-paxo-maroon/10 text-sm px-4 py-2 rounded-xl transition ${className}`}
     >
       Negotiate price
     </a>

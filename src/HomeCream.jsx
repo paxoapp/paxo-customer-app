@@ -7,14 +7,14 @@ import { whatsappLink } from "./whatsapp";
 export const CG_HEADING = "font-cg font-semibold text-cg-ink";
 const SHADOW = { textShadow: "0 2px 14px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)" };
 const GOLD_BTN =
-  "cg-focus inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full hover:brightness-105 motion-press";
+  "cg-focus inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full paxo-gold-btn motion-press";
 
-// Small gold label + short rule above a section heading.
+// Small label + short rule above a section heading: maroon on cream, gold on the dark band.
 export function Eyebrow({ children, dark }) {
   return (
     <div className="mb-3">
-      <p className={`text-[11px] font-medium uppercase tracking-[0.28em] ${dark ? "text-[#d9b868]" : "text-cg-goldtext"}`}>{children}</p>
-      <span className={`block w-10 h-px mt-2 ${dark ? "bg-[#d9b868]" : "bg-cg-gold"}`} />
+      <p className={`text-[11px] font-medium uppercase tracking-[0.28em] ${dark ? "text-paxo-gold" : "text-paxo-maroon"}`}>{children}</p>
+      <span className={`block w-10 h-px mt-2 ${dark ? "bg-paxo-gold" : "bg-paxo-maroon"}`} />
     </div>
   );
 }
@@ -60,7 +60,7 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
       <div className="absolute inset-0 bg-gradient-to-r from-[#1b1713]/85 via-[#1b1713]/45 to-transparent" />
       <div className="absolute inset-0 bg-[#1b1713]/30 sm:hidden" />
       <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
-        <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#e3c585] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
+        <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-paxo-gold mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
         <h1 style={SHADOW} className="font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl text-white">
           Book the venue without a wait
         </h1>
@@ -83,7 +83,7 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
         {featured && (
           <div className="mt-6 sm:mt-10 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
             <button type="button" onClick={onOpenFeatured} style={SHADOW} className="text-left text-white hover:text-white">
-              <span className="uppercase tracking-[0.2em] text-[12px] font-medium text-[#e3c585] block mb-0.5">Featured</span>
+              <span className="uppercase tracking-[0.2em] text-[12px] font-medium text-paxo-gold block mb-0.5">Featured</span>
               <span className="font-cg text-lg sm:text-xl font-semibold">{featured.name}</span>
               <span className="text-white/90 text-sm sm:text-[15px]">
                 {" "}
@@ -94,7 +94,7 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
             </button>
             <div className="flex gap-1.5 shrink-0" aria-hidden="true">
               {Array.from({ length: dots }).map((_, i) => (
-                <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === activeDot ? "bg-[#d9b868]" : "bg-white/30"}`} />
+                <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === activeDot ? "bg-paxo-gold" : "bg-white/30"}`} />
               ))}
             </div>
           </div>
@@ -145,8 +145,8 @@ export function HowBookingBand() {
         <h2 className="font-cg font-semibold text-3xl sm:text-4xl text-[#f8f5ee] mb-10">How booking works</h2>
         <ol className="grid sm:grid-cols-3 gap-8 sm:gap-10">
           {steps.map(([t, x], i) => (
-            <li key={t} className="border-t border-[#d9b868]/50 pt-5">
-              <span className="font-cg text-3xl font-semibold text-[#d9b868]">{i + 1}</span>
+            <li key={t} className="border-t border-paxo-gold/50 pt-5">
+              <span className="font-cg text-3xl font-semibold text-paxo-gold">{i + 1}</span>
               <h3 className="font-cg text-xl font-semibold text-[#f8f5ee] mt-1 mb-2">{t}</h3>
               <p className="text-[15px] leading-relaxed text-[#f8f5ee]/80">{x}</p>
             </li>

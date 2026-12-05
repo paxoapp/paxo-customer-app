@@ -1395,7 +1395,7 @@ function VenueReviews({ venue }) {
           <button
             type="button"
             onClick={shareVenue}
-            className="text-xs font-medium text-amber border border-amber/40 hover:bg-amber/10 rounded-full px-3 py-1.5 transition"
+            className="text-xs font-medium text-paxo-maroon border border-paxo-maroon hover:bg-paxo-maroon/10 rounded-full px-3 py-1.5 transition"
           >
             {shared ? "Link copied!" : "Share this venue"}
           </button>
@@ -3687,7 +3687,7 @@ export default function App() {
   const bookVenueBtn = (
     <button
       type="button"
-      className="bg-cg-gold text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full whitespace-nowrap hover:brightness-105"
+      className="bg-cg-gold text-cg-ink text-xs sm:text-[13px] font-semibold px-4 py-2 rounded-full whitespace-nowrap paxo-gold-btn"
       onClick={isHome ? scrollToVenues : () => setScreen("browse")}
     >
       Book a venue
@@ -3709,7 +3709,7 @@ export default function App() {
         className="theme-cream relative min-h-screen bg-base text-ink flex flex-col justify-center px-6 py-10 overflow-hidden"
         style={{
           backgroundImage:
-            "radial-gradient(60% 45% at 78% 8%, rgba(201,162,79,0.22), transparent 70%), radial-gradient(55% 40% at 12% 95%, rgba(201,162,79,0.12), transparent 70%)",
+            "radial-gradient(60% 45% at 78% 8%, rgba(236,190,62,0.22), transparent 70%), radial-gradient(55% 40% at 12% 95%, rgba(236,190,62,0.12), transparent 70%)",
         }}
       >
         <style>{`
@@ -4209,7 +4209,7 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-2 mb-6">
               <button
                 className={`text-sm px-3.5 py-1.5 rounded-full border motion-ease ${
-                  selectedCity === null ? "bg-cg-ink text-cg-card border-cg-ink" : "border-cg-line bg-cg-card text-cg-muted hover:text-cg-ink"
+                  selectedCity === null ? "bg-paxo-maroon text-white border-paxo-maroon" : "border-cg-line bg-cg-card text-cg-muted hover:text-cg-ink"
                 }`}
                 onClick={() => setSelectedCity(null)}
               >
@@ -4221,7 +4221,7 @@ export default function App() {
                   <button
                     key={c}
                     className={`text-sm px-3.5 py-1.5 rounded-full border motion-ease flex items-center gap-1.5 ${
-                      selectedCity === c ? "bg-cg-ink text-cg-card border-cg-ink" : "border-cg-line bg-cg-card text-cg-muted hover:text-cg-ink"
+                      selectedCity === c ? "bg-paxo-maroon text-white border-paxo-maroon" : "border-cg-line bg-cg-card text-cg-muted hover:text-cg-ink"
                     }`}
                     onClick={() => setSelectedCity(c)}
                   >
@@ -4229,7 +4229,7 @@ export default function App() {
                     {comingSoon && (
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded-full leading-none ${
-                          selectedCity === c ? "bg-white/15 text-cg-golddark" : "bg-cg-gold/25 text-cg-goldtext"
+                          selectedCity === c ? "bg-paxo-soon text-paxo-maroon" : "bg-paxo-soon text-paxo-maroon"
                         }`}
                       >
                         Soon
@@ -4258,7 +4258,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setQuizOpen(true)}
-                className="sm:hidden mb-4 inline-flex items-center gap-2 rounded-full border border-cg-goldtext/60 text-cg-goldtext text-sm font-semibold pl-3.5 pr-4 py-2"
+                className="sm:hidden mb-4 inline-flex items-center gap-2 rounded-full border border-paxo-maroon text-paxo-maroon text-sm font-semibold pl-3.5 pr-4 py-2"
               >
                 <Sparkles size={16} strokeWidth={2.5} />
                 Find my venue
@@ -4277,7 +4277,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSelectedCity(LAUNCHED_CITIES[0])}
-                  className="bg-cg-gold text-cg-ink text-sm font-semibold px-5 py-2.5 rounded-full hover:brightness-105 transition"
+                  className="bg-cg-gold text-cg-ink text-sm font-semibold px-5 py-2.5 rounded-full paxo-gold-btn transition"
                 >
                   See what's live in {LAUNCHED_CITIES[0]}
                 </button>
@@ -4360,8 +4360,8 @@ export default function App() {
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2">
                         {minPackagePrice(v, withOffer) != null && (
-                          <p className="text-[15px] font-semibold text-cg-goldtext">
-                            From {inr(minPackagePrice(v, withOffer))} / head
+                          <p className="text-[15px] font-semibold rounded-lg px-2.5 py-1 bg-gradient-to-r from-paxo-maroon to-paxo-maroondeep text-paxo-maroonsoft">
+                            From <span className="text-paxo-gold">{inr(minPackagePrice(v, withOffer))}</span> / head
                           </p>
                         )}
                         {(() => {
@@ -4398,7 +4398,7 @@ export default function App() {
                           openVenue(v);
                         }}
                       >
-                        <span className="mt-4 block w-full bg-cg-gold text-cg-ink text-sm font-semibold py-2.5 rounded-full hover:brightness-105 motion-press">
+                        <span className="mt-4 block w-full bg-cg-gold text-cg-ink text-sm font-semibold py-2.5 rounded-full paxo-gold-btn motion-press">
                           View packages
                         </span>
                       </button>
@@ -4675,7 +4675,7 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      className="border border-amber/50 text-amber font-medium hover:bg-amber/10 text-sm px-4 py-2 rounded-xl transition"
+                      className="border border-paxo-maroon text-paxo-maroon font-medium hover:bg-paxo-maroon/10 text-sm px-4 py-2 rounded-xl transition"
                       onClick={() => setReviewPkg(p0)}
                     >
                       Drinks Included
