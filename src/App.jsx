@@ -3990,7 +3990,7 @@ export default function App() {
             </form>
           )}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2" data-testid="legal-links-bar">
-            <LegalLinks />
+            <LegalLinks className="text-xs text-haze hover:text-amber transition-colors" />
           </div>
         </div>
       </div>
@@ -4031,7 +4031,7 @@ export default function App() {
             </button>
           </form>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2" data-testid="legal-links-bar">
-            <LegalLinks />
+            <LegalLinks className="text-xs text-haze hover:text-amber transition-colors" />
           </div>
         </div>
       </div>

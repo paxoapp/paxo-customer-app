@@ -81,7 +81,7 @@ export function WhatsAppFloat({ message, pageType, aboveFind, hasTabBar, liftFor
       aria-label="Chat with PAXO on WhatsApp"
       data-testid="whatsapp-float"
       data-page-type={pageType}
-      className={`fixed z-30 right-5 ${pos} h-12 min-w-[3rem] sm:pl-4 sm:pr-5 justify-center rounded-full bg-[#128C4A] text-white shadow-hero ring-1 ring-white/20 flex items-center gap-2 text-sm font-semibold hover:brightness-110 transition`}
+      className={`fixed z-30 right-5 ${pos} h-12 min-w-[3rem] sm:pl-4 sm:pr-5 justify-center rounded-full bg-[#107C41] text-white shadow-hero ring-1 ring-white/20 flex items-center gap-2 text-sm font-semibold hover:brightness-110 transition`}
     >
       <WhatsAppIcon className="w-6 h-6 shrink-0" />
       <span className="hidden sm:inline">Chat with us</span>
