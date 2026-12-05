@@ -951,8 +951,10 @@ function TimeField({ value, onChange }) {
     <div className="relative">
       <button
         type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-left focus:outline-none focus:border-amber/60 ${
+        className={`bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-left focus:outline-none ${
           label ? "text-ink" : "text-haze"
         }`}
       >
@@ -1057,7 +1059,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
             key={it.id}
             className={`inline-flex items-center gap-1 text-xs rounded-full pl-1.5 pr-2.5 py-1 border ${
               it.is_available
-                ? "bg-white/5 border-white/10 text-haze"
+                ? "bg-white/5 border-white/10 text-paxo-maroon"
                 : "bg-white/[0.03] border-white/5 text-haze/50"
             }`}
           >
@@ -1140,7 +1142,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
             {pkg.inclusions.map((inc, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full pl-2 pr-3 py-1.5 bg-amber/10 border border-amber/40 text-ink"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full pl-2 pr-3 py-1.5 bg-amber/10 border border-amber/40 text-paxo-maroon"
               >
                 <Check size={12} className="text-emerald-400 shrink-0" strokeWidth={3} />
                 {inc}
@@ -4772,7 +4774,7 @@ export default function App() {
                 <Select
                   ariaLabel="Occasion"
                   placeholderClassName="text-haze"
-                  className="bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-ink focus:outline-none focus:border-amber/60"
+                  className="bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm w-full text-ink focus:outline-none"
                   value={form.booking_type_id}
                   onChange={(v) => setForm({ ...form, booking_type_id: v })}
                   options={[
@@ -6080,7 +6082,7 @@ export default function App() {
       {(() => {
         const ctx = whatsappContext({ screen, selectedVenue, myBookings, yourMenuId, receiptId, refundReceiptId });
         const findVisible = screen !== "auth" && screen !== "setNewPassword" && venues.length > 0;
-        return <WhatsAppFloat message={ctx.message} pageType={ctx.pageType} aboveFind={findVisible} hasTabBar={!!session} liftForForm={screen === "request" && !submitted} />;
+        return <WhatsAppFloat message={ctx.message} pageType={ctx.pageType} aboveFind={findVisible} hasTabBar={!!session} hideOnPhone={screen === "request" && !submitted} />;
       })()}
 
       {quizOpen && (

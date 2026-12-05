@@ -374,7 +374,10 @@
 /* ---- Cream form controls: every input/select/textarea in the cream shell becomes a cream card field ---- */
 .theme-cream {
   color-scheme: light;
-  accent-color: rgb(var(--paxo-gold-rgb));
+  accent-color: rgb(var(--paxo-maroon-rgb)); /* checkbox ticks and radio buttons */
+}
+.theme-cream .accent-amber {
+  accent-color: rgb(var(--paxo-maroon-rgb));
 }
 .theme-cream input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 .theme-cream textarea,
@@ -388,12 +391,27 @@
   color: #7a6f5c;
   opacity: 1;
 }
-.theme-cream input:not([type="checkbox"]):not([type="radio"]):focus,
+/* focused field, open or focused dropdown, active date/time picker: maroon border + thin maroon glow */
+/* (input selectors repeat the :not() list of the resting rule above so this wins over its border colour) */
+.theme-cream input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
 .theme-cream textarea:focus,
-.theme-cream select:focus {
+.theme-cream select:focus,
+.theme-cream [aria-haspopup="listbox"]:focus-visible,
+.theme-cream [aria-haspopup="listbox"][aria-expanded="true"],
+.theme-cream [aria-haspopup="dialog"]:focus-visible,
+.theme-cream [aria-haspopup="dialog"][aria-expanded="true"] {
   outline: none;
-  border-color: rgb(var(--paxo-gold-rgb));
-  box-shadow: 0 0 0 3px rgb(var(--paxo-gold-rgb) / 0.28);
+  border-color: rgb(var(--paxo-maroon-rgb));
+  box-shadow: 0 0 0 3px rgb(var(--paxo-maroon-rgb) / 0.15);
+}
+/* error: a field the browser marks invalid after the visitor has used it (empty required, malformed email or
+   phone). Bright red border, red glow and a pale red fill, so it never reads as the maroon focus state. */
+.theme-cream input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):user-invalid,
+.theme-cream textarea:user-invalid,
+.theme-cream select:user-invalid {
+  border-color: #dc2626;
+  background-color: #fdf0f0;
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.18);
 }
 .theme-cream input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 40px #f8f5ee inset;
