@@ -14,11 +14,12 @@ export default {
         haze: "rgb(var(--c-haze) / <alpha-value>)", // secondary / muted text
         // "Cream and Gold" — the home page only (src/HomeCream.jsx and the home block in App.jsx).
         cg: {
-          bg: "#efebe2",
-          ink: "#1b1713",
-          muted: "#4a4236",
-          card: "#f8f5ee",
-          line: "#ddd3bf",
+          // light values in src/index.css :root (#efebe2, #1b1713, #4a4236, #f8f5ee, #ddd3bf); dark values under data-theme="dark"
+          bg: "rgb(var(--cg-bg) / <alpha-value>)",
+          ink: "rgb(var(--cg-ink) / <alpha-value>)",
+          muted: "rgb(var(--cg-muted) / <alpha-value>)",
+          card: "rgb(var(--cg-card) / <alpha-value>)",
+          line: "rgb(var(--cg-line) / <alpha-value>)",
           gold: "rgb(var(--paxo-gold-rgb) / <alpha-value>)", // #ECBE3E
           goldtext: "rgb(var(--paxo-gold-text-rgb) / <alpha-value>)", // #7A5A00, gold text on cream
           golddark: "rgb(var(--paxo-gold-rgb) / <alpha-value>)", // gold on dark backgrounds

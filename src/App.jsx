@@ -22,6 +22,7 @@ import { normalizeIndianMobile, MOBILE_ERROR } from "./phone.js";
 import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCashfree } from "./parties";
 import { useOfferFeed, applyOffer, venueBestOffer, isOfferRefusal, OFFER_ENDED_NOTICE } from "./offers";
 import { OfferTag, OfferNote } from "./offerUi";
+import { THEME_OPTIONS, getThemePref, setThemePref } from "./theme";
 import HomeSeoSection from "./HomeSeoSection";
 import { HomeHero, HomeStats, HowBookingBand, HomeClosing, Eyebrow, scrollToVenues } from "./HomeCream";
 
@@ -719,6 +720,36 @@ function VenueQuiz({ venues, bookingTypes, cities, onClose, onViewVenue }) {
         )}
       </div>
     </Modal>
+  );
+}
+
+// Profile → Theme: System default / Light / Dark, saved on this device (src/theme.js).
+function ThemeRow() {
+  const [pref, setPref] = useState(getThemePref);
+  const choose = (v) => {
+    setPref(v);
+    setThemePref(v);
+  };
+  return (
+    <div className="mt-4 bg-surface border border-white/10 rounded-2xl p-4 shadow-card" data-testid="theme-row">
+      <p className="text-sm font-medium text-ink mb-3" id="theme-label">Theme</p>
+      <div role="radiogroup" aria-labelledby="theme-label" className="flex flex-wrap gap-2">
+        {THEME_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={pref === o.value}
+            onClick={() => choose(o.value)}
+            className={`text-sm px-3.5 py-1.5 rounded-full border motion-ease ${
+              pref === o.value ? "bg-paxo-maroon text-white border-paxo-maroon" : "border-white/15 text-haze hover:text-ink"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -5802,6 +5833,7 @@ export default function App() {
                 {profileLoading ? "Saving…" : "Save changes"}
               </button>
             </form>
+            <ThemeRow />
             <WhatsAppRow className="mt-4" />
           </div>
         )}
