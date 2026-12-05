@@ -2,6 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="theme-color" content="#EFEBE2" />
+    <script>
+      /* Theme (Light / Dark / System default, saved on this device). Runs before the app renders so there is no flash
+         of the wrong theme; sets data-theme on <html> and the address-bar colour, and follows live changes of the
+         system setting while "System default" is chosen. src/theme.js changes the choice from the Profile page. */
+      (function () {
+        var K = "paxo_theme", d = document.documentElement;
+        var m = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+        function pref() {
+          try { var v = localStorage.getItem(K); return v === "light" || v === "dark" ? v : "system"; } catch (e) { return "system"; }
+        }
+        function apply(p) {
+          var t = p === "dark" || (p !== "light" && m && m.matches) ? "dark" : "light";
+          d.setAttribute("data-theme", t);
+          d.style.colorScheme = t;
+          var mt = document.querySelector('meta[name="theme-color"]');
+          if (mt) mt.setAttribute("content", t === "dark" ? "#170D0B" : "#EFEBE2");
+        }
+        window.__paxoTheme = { apply: apply, pref: pref };
+        apply(pref());
+        if (m) {
+          var onChange = function () { if (pref() === "system") apply("system"); };
+          if (m.addEventListener) m.addEventListener("change", onChange); else if (m.addListener) m.addListener(onChange);
+        }
+      })();
+    </script>
     <!--home-seo:start-->
     <script>
       /* Crawlable home block lives in #root for non-JS crawlers. Every app route serves this same file, so remove it the moment it is parsed on any path other than "/". */
