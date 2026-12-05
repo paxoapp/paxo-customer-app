@@ -4,17 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#EFEBE2" />
     <script>
-      /* Theme (Light / Dark / System default, saved on this device). Runs before the app renders so there is no flash
-         of the wrong theme; sets data-theme on <html> and the address-bar colour, and follows live changes of the
-         system setting while "System default" is chosen. src/theme.js changes the choice from the Profile page. */
+      /* Theme (Light / Dark, saved on this device; Light unless "dark" is saved, whatever the system setting). Runs
+         before the app renders so there is no flash of the wrong theme; sets data-theme on <html> and the address-bar
+         colour. src/theme.js changes the choice from the Profile page. */
       (function () {
         var K = "paxo_theme", d = document.documentElement;
-        var m = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
         function pref() {
-          try { var v = localStorage.getItem(K); return v === "light" || v === "dark" ? v : "system"; } catch (e) { return "system"; }
+          try { return localStorage.getItem(K) === "dark" ? "dark" : "light"; } catch (e) { return "light"; }
         }
         function apply(p) {
-          var t = p === "dark" || (p !== "light" && m && m.matches) ? "dark" : "light";
+          var t = p === "dark" ? "dark" : "light";
           d.setAttribute("data-theme", t);
           d.style.colorScheme = t;
           var mt = document.querySelector('meta[name="theme-color"]');
@@ -22,10 +21,6 @@
         }
         window.__paxoTheme = { apply: apply, pref: pref };
         apply(pref());
-        if (m) {
-          var onChange = function () { if (pref() === "system") apply("system"); };
-          if (m.addEventListener) m.addEventListener("change", onChange); else if (m.addListener) m.addListener(onChange);
-        }
       })();
     </script>
     <!--home-seo:start-->

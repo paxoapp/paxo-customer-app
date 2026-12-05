@@ -723,7 +723,7 @@ function VenueQuiz({ venues, bookingTypes, cities, onClose, onViewVenue }) {
   );
 }
 
-// Profile → Theme: System default / Light / Dark, saved on this device (src/theme.js).
+// Profile → Theme: Light / Dark, saved on this device (src/theme.js).
 function ThemeRow() {
   const [pref, setPref] = useState(getThemePref);
   const choose = (v) => {
