@@ -1,6 +1,7 @@
 // Footer content shared by the React app (src/App.jsx) and the prebuilt pages (scripts/make-about.mjs, scripts/make-venue-pages.mjs),
 // so every footer has the same groups, labels and addresses. Pure data: safe to import from the build scripts.
 import { LANDING_LINKS } from "./seoLinks.js";
+import { AREA_LINKS } from "./areaLinks.js";
 import { LEGAL_PAGES } from "./legalCopy.js";
 
 // "Find us elsewhere" — understated icon links, not a CTA.
@@ -29,8 +30,16 @@ export const SOCIAL_LINKS = [
 
 // Three groups. Explore + Packages are the sitemap landing pages; Company are the policy pages.
 // `key` marks the links that open an in-app screen from the React footer (the static pages use plain hrefs).
-export const FOOTER_GROUPS = [
-  { title: "Explore", links: [{ href: "/venues/", label: "All venues" }, ...LANDING_LINKS.slice(0, 3).map(([href, label]) => ({ href, label }))] },
+// The area pages (src/areaLinks.js) are rewritten on every build with only the pages that exist, so the footer never links to a missing page.
+export const buildFooterGroups = (areaLinks = AREA_LINKS) => [
+  {
+    title: "Explore",
+    links: [
+      { href: "/venues/", label: "All venues" },
+      ...LANDING_LINKS.slice(0, 3).map(([href, label]) => ({ href, label })),
+      ...areaLinks.map(([href, label]) => ({ href, label })),
+    ],
+  },
   { title: "Packages", links: LANDING_LINKS.slice(3).map(([href, label]) => ({ href, label })) },
   {
     title: "Company",
@@ -43,6 +52,7 @@ export const FOOTER_GROUPS = [
     ],
   },
 ];
+export const FOOTER_GROUPS = buildFooterGroups();
 
 // ---- Static (prebuilt) pages: the same footer as plain HTML + its own scoped CSS, so it looks like the React one. ----
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -70,8 +80,8 @@ const FOOTER_CSS = `
 `.trim();
 
 // extraLinks: [{ group: "Company", href, label }] for links that only exist on that kind of page (e.g. "PAXO app").
-export function staticFooterHtml({ waHref, blurb = "", year = new Date().getFullYear(), extraLinks = [] } = {}) {
-  const groups = FOOTER_GROUPS.map((g) => {
+export function staticFooterHtml({ waHref, blurb = "", year = new Date().getFullYear(), extraLinks = [], areaLinks = AREA_LINKS } = {}) {
+  const groups = buildFooterGroups(areaLinks).map((g) => {
     const links = [...g.links, ...extraLinks.filter((x) => x.group === g.title)];
     return `<nav aria-label="${esc(g.title)}"><p class="sf-t">${esc(g.title)}</p><ul>${links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("")}</ul></nav>`;
   }).join("");

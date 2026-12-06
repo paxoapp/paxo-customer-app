@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { LANDING_LINKS } from "../src/seoLinks.js";
 import { staticFooterHtml } from "../src/siteFooter.js";
+import { AREA_LINKS } from "../src/areaLinks.js";
 
 const SITE = "https://www.mypaxo.in";
 const WHATSAPP_NUMBER = "919625261665";
@@ -208,8 +209,9 @@ ${[].concat(jsonld || []).map((j) => `<script type="application/ld+json">${JSON.
 `;
 
 // Same footer as the app (src/siteFooter.js). The wrapper div opened in head() is closed first so the footer can span the full width.
-const footer = `</div>
+const makeFooter = (areaLinks) => `</div>
 ${staticFooterHtml({
+  areaLinks,
   waHref: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi PAXO, I have a question.")}`,
   blurb: "PAXO lets groups book unlimited food &amp; drinks party packages at restaurants, bars and clubs in Delhi NCR.",
   extraLinks: [{ group: "Company", href: "/", label: "PAXO app" }],
@@ -217,6 +219,7 @@ ${staticFooterHtml({
 </body>
 </html>
 `;
+let footer = makeFooter(AREA_LINKS);
 
 // Served by Vercel with a real 404 status for any address that is not a page, a file or an app link (vercel.json).
 // Every link is absolute because this one file is shown at whatever address was asked for. noindex, no canonical.
@@ -476,12 +479,13 @@ function indexPage(entries) {
   return body + footer;
 }
 
-function sitemap(entries) {
+function sitemap(entries, areaPages = []) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     [`${SITE}/`, "weekly", "1.0", today],
     [`${SITE}/venues/`, "daily", "0.9", today],
     ...LANDING_LINKS.map(([h]) => [`${SITE}${h}`, "daily", "0.9", today]),
+    ...areaPages.map((a) => [`${SITE}${a.def.path}`, "daily", "0.9", today]),
     ...entries.map((e) => [`${SITE}/venues/${e.slug}/`, "weekly", "0.8", (e.v.updated_at || "").slice(0, 10) || today]),
     [`${SITE}/about`, "monthly", "0.5"],
     [`${SITE}/terms`, "yearly", "0.3"],
@@ -713,7 +717,7 @@ ${[
   },
 ];
 
-function landingPage(def, entries) {
+function landingPage(def, entries, areaPages = []) {
   const rows = [];
   for (const e of entries) {
     if (def.match && !def.match(e.v)) continue;
@@ -784,11 +788,291 @@ ${rows
 <p class="muted">Message PAXO on WhatsApp at <a href="${esc(waLink(waText))}">${WHATSAPP_LABEL}</a> with your date, number of guests and the package you like. A deposit confirms your booking: 20% when your event is more than 72 hours (3 days) away, and 50% when it is 72 hours or less away. The balance is paid at the venue, and you get an official receipt. You can also open any venue above to see its photos and full menu.</p>
 <h2>Frequently asked questions</h2>
 <div class="faq">${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}</div>
-<h2>Related searches</h2>
+${areaPages.filter((a) => a.def.cityLanding === path).length ? `<h2>Party places by area</h2>
+<ul class="chips">${areaPages.filter((a) => a.def.cityLanding === path).map((a) => `<li><a href="${a.def.path}">${esc(a.def.linkLabel)}</a></li>`).join("")}</ul>
+` : ""}<h2>Related searches</h2>
 <ul class="chips">${LANDING_LINKS.filter(([h]) => h !== path).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}<li><a href="/venues/">All venues</a></li></ul>
 </main>
 `;
   return body + footer;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Area pages: one per neighbourhood, listing the live venues in that area. Everything on them comes from the database
+// (name, area, address, type, capacity, packages, prices) plus the short descriptive phrases in AREA_FACTS, which restate each
+// venue's own description. A page is only generated when the area has 2 or more live venues at build time.
+
+const AREA_CSS = `
+.vc h3{margin:0 0 2px}
+.vc h3 a{color:var(--text);text-decoration:none}
+.vc h3 a:hover{color:var(--maroon)}
+.vc p{margin:4px 0}
+.vc .price span{font-size:14px;font-weight:500;color:var(--muted)}
+table.pk.ap{min-width:520px}
+`.trim();
+
+const normName = (s) => String(s || "").toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+const numWord = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
+const aOrAn = (w) => (/^[aeiou]/i.test(w) ? "an" : "a");
+
+// Each phrase restates the venue's own description in the database; capacity is read from the venue row.
+const AREA_FACTS = {
+  "dr. zombie": () => "a zombie-themed food, coffee and drink lab with exposed brick interiors, a lively bar and a private dining room",
+  "excuse me boss": (v) => `a bar for group celebrations, with space for up to ${v.guest_capacity} guests and an in-house DJ`,
+  "ivory fusion bar": () => "a fusion bar with warm interiors, creative cocktails and a fusion menu of starters, mains and desserts",
+  "breath - fine lounge and bar": (v) => `a lounge and bar with a rooftop and a first floor, for up to ${v.guest_capacity} guests`,
+  "salt & smoke": (v) => `a restaurant for smaller gatherings of up to ${v.guest_capacity} guests, with veg and non-veg starters, mains and desserts`,
+  "the dom": (v) => `a lounge, dine and bar for big group parties of up to ${v.guest_capacity} guests, with a full bar`,
+  "limitless luxe": (v) => `a restaurant and bar with signature cocktails, a wide whisky, gin, vodka and wine list, and space for up to ${v.guest_capacity} guests`,
+  "the sky high": (v) => `a rooftop dining and nightlife destination with panoramic city views, live music, DJ nights and karaoke, for up to ${v.guest_capacity} guests`,
+};
+const factSentence = (e) => {
+  const f = AREA_FACTS[normName(e.v.name)];
+  const t = String(e.v.venue_type || "venue").toLowerCase();
+  return `${e.v.name} is ${f ? f(e.v) : `${aOrAn(t)} ${t} in ${e.v.area}`}.`;
+};
+
+const pkgsOf = (e) => [...e.v.venue_packages].sort((a, b) => effectivePrice(a) - effectivePrice(b) || a.name.localeCompare(b.name));
+const venueRange = (e) => {
+  const ps = pkgsOf(e).map(effectivePrice);
+  return `${e.v.name}: ${plural(ps.length, "package", "packages")}, ${inr(ps[0])}${ps.length > 1 && ps[ps.length - 1] !== ps[0] ? ` to ${inr(ps[ps.length - 1])}` : ""}`;
+};
+const minGuestsOf = (e) => Math.min(...e.v.venue_packages.map((p) => Number(p.min_headcount) || Infinity));
+const minGuestsText = (vs) => {
+  const m = vs.map(minGuestsOf);
+  return m.every((x) => x === m[0])
+    ? `Every package needs at least ${m[0]} guests.`
+    : `Minimum group size: ${vs.map((e, i) => `${e.v.name} ${m[i]} guests`).join(", ")}.`;
+};
+const capacityText = (vs) => vs.map((e) => `${e.v.name} up to ${e.v.guest_capacity} guests`).join(", ");
+const gstSentence = (rows) => (rows.every((r) => r.p.gst_mode === "included") ? " GST is included in these prices." : "");
+const allSamePackages = (vs) => {
+  const sig = (e) => pkgsOf(e).map((p) => `${p.name}|${effectivePrice(p)}`).join(";");
+  return vs.every((e) => sig(e) === sig(vs[0]));
+};
+const alcoholText = (e) => {
+  const ps = pkgsOf(e);
+  const yes = ps.filter((p) => p.includes_alcohol).map((p) => p.name);
+  const no = ps.filter((p) => !p.includes_alcohol).map((p) => p.name);
+  if (!yes.length) return `${e.v.name}: none of its packages include alcohol.`;
+  if (!no.length) return `${e.v.name}: all ${ps.length} packages (${joinList(yes)}) include alcohol.`;
+  return `${e.v.name}: ${joinList(yes)} include${yes.length === 1 ? "s" : ""} alcohol; ${joinList(no)} ${no.length === 1 ? "does" : "do"} not.`;
+};
+
+const AREA_PAGES = [
+  {
+    path: "/unlimited-food-and-drinks-packages-connaught-place/",
+    city: "Delhi",
+    cityName: "Delhi",
+    cityLanding: "/unlimited-food-and-drinks-packages-delhi/",
+    areaRe: /^connaught place$/i,
+    areaLabel: "Connaught Place",
+    linkLabel: "Party places in Connaught Place",
+    h1: "Party Places in Connaught Place, Delhi, with Unlimited Food & Drinks",
+    title: "Connaught Place Party Packages – Food & Drinks, Delhi | PAXO",
+    desc: (c) => `Compare ${c.names} in Connaught Place, Delhi. Unlimited food & drinks packages from ${c.from} per person. Book on PAXO.`,
+    wa: "a party package in Connaught Place, Delhi",
+    intro: (c) => [
+      `PAXO lists ${numWord(c.n)} party venues in Connaught Place, Delhi: ${c.names}. ${c.vs.map(factSentence).join(" ")}`,
+      `Packages are priced per person, from ${c.from} to ${c.to} across the ${numWord(c.n)} venues. Open a venue to see its photos, full menu and every package, or book it in the PAXO app.`,
+    ],
+    faq: (c) => [
+      [
+        "Which party venues does PAXO list in Connaught Place?",
+        `${c.names}. ${c.vs.map((e) => `${e.v.name}: ${e.v.address}`).join(". ")}.`,
+      ],
+      [
+        "How much do the packages in Connaught Place cost per person?",
+        `Prices run from ${c.lo.price} (${c.lo.e.v.name}, ${c.lo.p.name}) to ${c.hi.price} (${c.hi.e.v.name}, ${c.hi.p.name}). ${c.vs.map(venueRange).join(". ")}.${gstSentence(c.rows)}`,
+      ],
+      ["Which Connaught Place packages include alcohol?", c.vs.map(alcoholText).join(" ")],
+      [
+        "How many guests do I need for a party in Connaught Place?",
+        `${minGuestsText(c.vs)} The venues can host: ${capacityText(c.vs)}.`,
+      ],
+    ],
+  },
+  {
+    path: "/unlimited-food-and-drinks-packages-punjabi-bagh/",
+    city: "Delhi",
+    cityName: "Delhi",
+    cityLanding: "/unlimited-food-and-drinks-packages-delhi/",
+    areaRe: /^(west )?punjabi bagh$/i,
+    areaLabel: "Punjabi Bagh",
+    linkLabel: "Party places in Punjabi Bagh",
+    h1: "Party Places in Punjabi Bagh, West Delhi, with Unlimited Food & Drinks",
+    title: "Punjabi Bagh Party Packages – Food & Drinks, Delhi | PAXO",
+    desc: (c) => `Compare ${c.names} in Punjabi Bagh, Delhi. Unlimited food & drinks packages from ${c.from} per person. Book on PAXO.`,
+    wa: "a party package in Punjabi Bagh, Delhi",
+    intro: (c) => {
+      const west = c.vs.filter((e) => normName(e.v.area) !== "punjabi bagh");
+      return [
+        `Punjabi Bagh, in West Delhi, has ${numWord(c.n)} venues on PAXO: ${c.names}${west.length ? `. ${joinList(west.map((e) => e.v.name))} ${west.length === 1 ? "is" : "are"} listed under ${joinList([...new Set(west.map((e) => e.v.area))])}` : ""}.`,
+        c.vs.map(factSentence).join(" "),
+        `Packages run from ${c.from} to ${c.to} per person, and capacity runs from ${Math.min(...c.vs.map((e) => Number(e.v.guest_capacity) || 0))} to ${Math.max(...c.vs.map((e) => Number(e.v.guest_capacity) || 0))} guests, so the choice is mostly about group size and budget.`,
+      ];
+    },
+    faq: (c) => {
+      const byCap = [...c.vs].sort((a, b) => Number(b.v.guest_capacity) - Number(a.v.guest_capacity));
+      const food = c.rows.filter((r) => !r.p.includes_alcohol);
+      return [
+        [
+          "Which venues are in Punjabi Bagh and West Punjabi Bagh?",
+          `${c.vs.map((e) => `${e.v.name} (${e.v.area}): ${e.v.address}`).join(". ")}.`,
+        ],
+        [
+          "Which Punjabi Bagh venue can host the largest group?",
+          `${byCap[0].v.name} has space for up to ${byCap[0].v.guest_capacity} guests. The others: ${capacityText(byCap.slice(1))}. ${minGuestsText(c.vs)}`,
+        ],
+        [
+          "Can I book a food-only package in Punjabi Bagh?",
+          food.length
+            ? `Yes. Packages without alcohol: ${food.map((r) => `${r.e.v.name} ${r.p.name} at ${inr(r.price)} per person`).join("; ")}. The Alcohol column in the table above shows which packages include alcohol.`
+            : "No package listed here is without alcohol. The Alcohol column in the table above shows what each package includes.",
+        ],
+        ["What do the Punjabi Bagh packages cost per person?", `${c.vs.map(venueRange).join(". ")}.${gstSentence(c.rows)}`],
+      ];
+    },
+  },
+  {
+    path: "/unlimited-food-and-drinks-packages-sector-98-noida/",
+    city: "Noida",
+    cityName: "Noida",
+    cityLanding: "/unlimited-food-and-drinks-packages-noida/",
+    areaRe: /^sector 98$/i,
+    areaLabel: "Sector 98, Noida",
+    linkLabel: "Party places in Sector 98, Noida",
+    h1: "Party Places in Sector 98, Noida, with Unlimited Food & Drinks",
+    title: "Sector 98 Party Packages – Food & Drinks, Noida | PAXO",
+    desc: (c) => `Compare ${c.names} in Sector 98, Noida. Unlimited food & drinks packages from ${c.from} per person, with prices and menus. Book on PAXO.`,
+    wa: "a party package in Sector 98, Noida",
+    intro: (c) => {
+      const addr = [...new Set(c.vs.map((e) => e.v.address))];
+      return [
+        `Sector 98, Noida, has ${numWord(c.n)} venues on PAXO, ${c.names}${addr.length === 1 ? `, and they share one address: ${addr[0]}` : ""}. ${c.vs.map(factSentence).join(" ")}`,
+        `${allSamePackages(c.vs) ? `Both list the same ${numWord(pkgsOf(c.vs[0]).length)} package names at the same prices, ` : "Packages "}${allSamePackages(c.vs) ? "from" : "run from"} ${c.from} to ${c.to} per person. ${minGuestsText(c.vs)} The choice comes down to the setting and how big your group is.`,
+      ];
+    },
+    faq: (c) => {
+      const addr = [...new Set(c.vs.map((e) => e.v.address))];
+      const same = allSamePackages(c.vs);
+      return [
+        [
+          `Where are ${c.names} in Sector 98?`,
+          addr.length === 1 ? `Both are at ${addr[0]}.` : `${c.vs.map((e) => `${e.v.name}: ${e.v.address}`).join(". ")}.`,
+        ],
+        [
+          `What is the difference between ${c.names}?`,
+          `${new Set(c.vs.map((e) => e.v.venue_type)).size === 1 ? `Both are listed as ${String(c.vs[0].v.venue_type).toLowerCase()}s` : c.vs.map((e) => `${e.v.name} is listed as ${aOrAn(String(e.v.venue_type).toLowerCase())} ${String(e.v.venue_type).toLowerCase()}`).join(", ")}. ${c.vs.map((e) => `${e.v.name} has space for up to ${e.v.guest_capacity} guests`).join(" and ")}. ${same ? "Their packages and prices are the same, so the choice is about the setting and the group size." : "Their packages differ; see the table above."}`,
+        ],
+        [
+          "How much do the packages in Sector 98 cost per person?",
+          same
+            ? `${pkgsOf(c.vs[0]).map((p) => `${p.name} ${inr(effectivePrice(p))}`).join(", ")}, at each venue.${gstSentence(c.rows)}`
+            : `${c.vs.map(venueRange).join(". ")}.${gstSentence(c.rows)}`,
+        ],
+        ["How many guests do I need for a party in Sector 98?", `${minGuestsText(c.vs)} The venues can host: ${capacityText(c.vs)}.`],
+      ];
+    },
+  },
+];
+
+// Returns null when the area has fewer than 2 live venues. render(areaPages) builds the html once every page is known,
+// so each page can link to the other area page in the same city.
+function buildAreaPage(def, entries) {
+  const vs = entries
+    .filter((e) => e.v.city === def.city && def.areaRe.test((e.v.area || "").trim()))
+    .sort((a, b) => a.from - b.from || a.v.name.localeCompare(b.v.name));
+  if (vs.length < 2) return null;
+  const rows = vs.flatMap((e) => pkgsOf(e).map((p) => ({ e, p, price: effectivePrice(p) })));
+  const sorted = [...rows].sort((a, b) => a.price - b.price);
+  const c = {
+    vs,
+    n: vs.length,
+    rows,
+    names: joinList(vs.map((e) => e.v.name)),
+    from: inr(sorted[0].price),
+    to: inr(sorted[sorted.length - 1].price),
+    lo: { ...sorted[0], price: inr(sorted[0].price) },
+    hi: { ...sorted[sorted.length - 1], price: inr(sorted[sorted.length - 1].price) },
+  };
+  const title = def.title;
+  const desc = def.desc(c);
+  const intro = def.intro(c);
+  const faq = def.faq(c);
+  const waText = `Hi PAXO, I'd like to book ${def.wa}. Date: , Guests: `;
+
+  const render = (areaPages) => {
+    const others = areaPages.filter((a) => a.def !== def && a.def.city === def.city);
+    const jsonld = [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: def.cityName, item: `${SITE}${def.cityLanding}` },
+          { "@type": "ListItem", position: 3, name: def.areaLabel, item: `${SITE}${def.path}` },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `Party venues in ${def.areaLabel}`,
+        itemListElement: vs.map((e, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/venues/${e.slug}/`, name: e.v.name })),
+      },
+    ];
+    let html = head({ title, desc, path: def.path, jsonld }).replace("</style>", `\n${AREA_CSS}</style>`);
+    html += `<main>
+<nav class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › <a href="${def.cityLanding}">${esc(def.cityName)}</a> › ${esc(def.areaLabel)}</nav>
+<h1>${esc(def.h1)}</h1>
+<p class="lead">Starting from ${c.from} per person</p>
+<div class="intro">${intro.map((t) => `<p>${esc(t)}</p>`).join("\n")}</div>
+<div class="cta"><a class="btn gold" href="${esc(waLink(waText))}">Book on WhatsApp ${WHATSAPP_LABEL}</a><a class="btn ghost" href="/venues/">See all venues</a></div>
+<h2>Venues in ${esc(def.areaLabel)} (${vs.length})</h2>
+${vs
+  .map((e) => {
+    const appLink = e.v.venue_view_code ? `${SITE}/v/${e.v.venue_view_code}` : `${SITE}/`;
+    return `<div class="card vc">
+<h3><a href="/venues/${e.slug}/">${esc(e.v.name)}</a></h3>
+<p class="sub">${esc([e.v.venue_type, e.v.area].filter(Boolean).join(" · "))}</p>
+<p class="price"><span>from</span> ${inr(e.from)} <span>per person</span></p>
+<p class="muted" style="font-size:14px">${plural(e.v.venue_packages.length, "package", "packages")}${e.v.guest_capacity ? `, space for up to ${esc(e.v.guest_capacity)} guests` : ""}</p>
+<div class="cta"><a class="btn ghost" href="/venues/${e.slug}/">See packages and menu</a><a class="btn gold" href="${esc(appLink)}">Book in the PAXO app</a></div>
+</div>`;
+  })
+  .join("\n")}
+<h2>Packages and prices</h2>
+<div class="tbl"><table class="pk ap">
+<thead><tr><th>Venue</th><th>Package</th><th>Price / person</th><th>Alcohol</th><th>Min guests</th></tr></thead>
+<tbody>
+${rows
+  .map(
+    ({ e, p, price }) =>
+      `<tr><td><a href="/venues/${e.slug}/">${esc(e.v.name)}</a></td><td><a href="/venues/${e.slug}/#pkg-${slugify(p.name)}">${esc(p.name)}</a></td><td class="pr">${inr(price)}</td><td>${p.includes_alcohol ? "Yes" : "No"}</td><td>${p.min_headcount ? esc(p.min_headcount) : "—"}</td></tr>`
+  )
+  .join("\n")}
+</tbody></table></div>
+<h2>How booking works on PAXO</h2>
+<p class="muted">Pick a venue and a package, then message PAXO on WhatsApp at <a href="${esc(waLink(waText))}">${WHATSAPP_LABEL}</a> with your date, number of guests and the package you like, or send your request in the PAXO app. Bookings must be made at least 4 hours before the event. A deposit confirms your booking:</p>
+<ul class="list">
+<li>More than 72 hours before the event: a 20% deposit, which is refundable (see the <a href="/refund">refund policy</a>).</li>
+<li>72 hours or less before the event: a 50% deposit, which is non-refundable.</li>
+<li>The balance is paid at the venue, and you get an official receipt.</li>
+</ul>
+<h2>Frequently asked questions</h2>
+<div class="faq">${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}</div>
+<h2>More party places</h2>
+<ul class="chips"><li><a href="${def.cityLanding}">Party places in ${esc(def.cityName)}</a></li>${others.map((a) => `<li><a href="${a.def.path}">${esc(a.def.linkLabel)}</a></li>`).join("")}<li><a href="/venues/">All venues</a></li></ul>
+</main>
+`;
+    return html + footer;
+  };
+  return { def, vs, title, desc, intro, faq, render, html: "" };
 }
 
 const ROBOTS = `# Search engines and AI search / assistant crawlers are welcome.
@@ -851,13 +1135,32 @@ async function main() {
     writeFileSync(`public/venues/${e.slug}/index.html`, venuePage(e.v, e.slug));
   }
   writeFileSync("public/venues/index.html", indexPage(entries));
+  // Area pages: only for areas with 2 or more live venues right now. The footer links come from this same list.
+  const areaPages = AREA_PAGES.map((def) => buildAreaPage(def, entries)).filter(Boolean);
+  for (const def of AREA_PAGES) if (!areaPages.some((a) => a.def === def)) rmSync(`public${def.path}`, { recursive: true, force: true });
+  const areaLinks = areaPages.map((a) => [a.def.path, a.def.linkLabel]);
+  footer = makeFooter(areaLinks);
+  writeFileSync(
+    "src/areaLinks.js",
+    `// Generated by scripts/make-venue-pages.mjs on every build: the area pages that currently have 2 or more live venues ([path, link label]).
+// Do not edit by hand. The footer (src/siteFooter.js) links to these, so a page that is not generated is never linked.
+export const AREA_LINKS = [
+${areaLinks.map(([h, l]) => `  [${JSON.stringify(h)}, ${JSON.stringify(l)}],
+`).join("")}];
+`
+  );
   for (const def of LANDINGS) {
     mkdirSync(`public${def.path}`, { recursive: true });
-    writeFileSync(`public${def.path}index.html`, landingPage(def, entries));
+    writeFileSync(`public${def.path}index.html`, landingPage(def, entries, areaPages));
   }
+  for (const a of areaPages) {
+    mkdirSync(`public${a.def.path}`, { recursive: true });
+    writeFileSync(`public${a.def.path}index.html`, a.render(areaPages));
+  }
+  console.log(`make-venue-pages: wrote ${areaPages.length} area pages: ${areaPages.map((a) => a.def.path).join(", ") || "none"}`);
   console.log(`make-venue-pages: wrote ${LANDINGS.length} landing pages`);
   writeFileSync("public/404.html", notFoundPage());
-  writeFileSync("public/sitemap.xml", sitemap(entries));
+  writeFileSync("public/sitemap.xml", sitemap(entries, areaPages));
   writeFileSync("public/robots.txt", ROBOTS);
   console.log(`make-venue-pages: wrote ${entries.length} venue pages: ${readdirSync("public/venues").filter((f) => f !== "index.html").join(", ")}`);
 }

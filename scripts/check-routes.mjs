@@ -7,6 +7,8 @@
 // root files. It also checks that made-up addresses DO answer 404, and that 404.html exists.
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { AREA_LINKS } from "../src/areaLinks.js";
+import { LANDING_LINKS } from "../src/seoLinks.js";
 
 const DIST = "dist";
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
@@ -95,13 +97,49 @@ const TESTCODE = "AB12cd34";
  "/unlimited-food-and-drinks-packages-gurugram", "/unlimited-food-and-drinks-packages-gurugram/"].forEach(add);
 for (const f of readdirSync(DIST)) if (/^google[0-9a-f]+\.html$/.test(f)) add("/" + f);
 
+// 3b. area pages (src/areaLinks.js lists the ones this build generated): each must be a real, complete page, linked from the sitemap,
+// the footer and its city landing page, and no stale area page may be left in dist.
+const areaPaths = AREA_LINKS.map(([h]) => h);
+areaPaths.forEach(add);
+const CITY_LANDING_OF = (p) => (/-noida\/$/.test(p) ? "/unlimited-food-and-drinks-packages-noida/" : "/unlimited-food-and-drinks-packages-delhi/");
+const read = (p) => (fileExists(p + "index.html") ? readFileSync(join(DIST, p, "index.html"), "utf8") : "");
+const landingPaths = new Set(LANDING_LINKS.map(([h]) => h));
+for (const d of readdirSync(DIST, { withFileTypes: true })) {
+  const p = "/" + d.name + "/";
+  if (d.isDirectory() && d.name.startsWith("unlimited-food-and-drinks-packages-") && !landingPaths.has(p) && !areaPaths.includes(p))
+    problems.push("stale area page in dist (not in src/areaLinks.js): " + p);
+}
+const venuesIndex = read("/venues/");
+for (const p of areaPaths) {
+  const h = read(p);
+  const main = (h.match(/<main>([\s\S]*?)<\/main>/) || [])[1] || "";
+  const need = (ok, what) => ok || problems.push(`area page ${p}: ${what}`);
+  need(h, "page file is missing");
+  if (!h) continue;
+  need(sm.includes(`<loc>https://www.mypaxo.in${p}</loc>`), "not in sitemap.xml");
+  need(h.includes(`<link rel="canonical" href="https://www.mypaxo.in${p}" />`), "canonical tag missing or wrong");
+  need(h.includes('property="og:title"') && h.includes('property="og:url"'), "Open Graph tags missing");
+  need((h.match(/<h1>/g) || []).length === 1, "must have exactly one h1");
+  for (const t of ["BreadcrumbList", "FAQPage", "ItemList"]) need(h.includes(`"@type":"${t}"`), `${t} JSON-LD missing`);
+  need((h.match(/"@type":"Question"/g) || []).length === 4, "FAQ must have 4 questions");
+  need((h.match(/<div class="card vc">/g) || []).length >= 2, "needs at least 2 venue cards");
+  need(main.includes('href="/venues/"') && main.includes(`href="${CITY_LANDING_OF(p)}"`), "missing link to /venues/ or to the city landing page");
+  need((main.match(/href="https:\/\/www\.mypaxo\.in\/v\/[A-Za-z0-9]+"/g) || []).length >= 2, "venue cards need a /v/<code> app link");
+  need(main.includes("20% deposit") && main.includes("50% deposit") && main.includes("72 hours") && main.includes("at least 4 hours") && main.includes("balance is paid at the venue"), "deposit wording missing");
+  need(!/\bOPC\b/.test(h), "must not mention OPC");
+  need(!/% off|ends in|\boffer|discount/i.test(main), "no offer, discount or 'ends in' text allowed");
+  need(read(CITY_LANDING_OF(p)).includes(`href="${p}"`), "city landing page does not link to it");
+  need(venuesIndex.includes(`href="${p}"`), "shared footer (seen on /venues/) does not link to it");
+  need(areaPaths.filter((o) => o !== p && CITY_LANDING_OF(o) === CITY_LANDING_OF(p)).every((o) => main.includes(`href="${o}"`)), "missing link to the other area page in the same city");
+}
+
 for (const p of [...real].sort()) {
   const r = resolve(p);
   if (r.status === 404) problems.push(`REAL route would 404: ${p}`);
 }
 
 // 4. things that must be 404
-for (const p of ["/abc123", "/venues/not-a-real-venue", "/venues/not-a-real-venue/", "/nope.png", "/assets/nope.js", "/v", "/v/", "/invite/friend/", "/invite/partner/x", "/about/extra"]) {
+for (const p of ["/abc123", "/venues/not-a-real-venue", "/venues/not-a-real-venue/", "/nope.png", "/assets/nope.js", "/v", "/v/", "/invite/friend/", "/invite/partner/x", "/about/extra", "/unlimited-food-and-drinks-packages-nowhere/", "/unlimited-food-and-drinks-packages-connaught-place/extra"]) {
   const r = resolve(p);
   if (r.status !== 404) problems.push(`made-up address should 404 but answers ${r.status} (${r.via}): ${p}`);
 }
@@ -111,4 +149,4 @@ if (problems.length) {
   console.error("check-routes: FAILED\n  " + problems.join("\n  "));
   process.exit(1);
 }
-console.log(`check-routes: OK. ${real.size} real routes all resolve; made-up addresses 404; 404.html present.`);
+console.log(`check-routes: OK. ${real.size} real routes all resolve; ${areaPaths.length} area pages checked; made-up addresses 404; 404.html present.`);
