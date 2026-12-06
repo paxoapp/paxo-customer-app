@@ -2348,6 +2348,15 @@ export default function App() {
     if (isPage && here !== screen) window.history.pushState(null, "", PAGE_PATHS[screen]);
     if (!isPage && here) window.history.replaceState(null, "", "/");
     const desc = document.querySelector('meta[name="description"]');
+    // an invalid share link is kept out of search results (the server cannot know it is invalid, so it answers 200)
+    document.querySelectorAll('meta[data-not-found-robots]').forEach((m) => m.remove());
+    if (screen === "notFound") {
+      const m = document.createElement("meta");
+      m.setAttribute("name", "robots");
+      m.setAttribute("content", "noindex, nofollow");
+      m.setAttribute("data-not-found-robots", "");
+      document.head.appendChild(m);
+    }
     if (screen === "about") {
       document.title = ABOUT_PAGE_TITLE;
       if (desc) desc.setAttribute("content", ABOUT_DESCRIPTION);
@@ -2355,6 +2364,9 @@ export default function App() {
     } else if (LEGAL_PAGES[screen]) {
       document.title = LEGAL_PAGES[screen].pageTitle;
       if (desc) desc.setAttribute("content", LEGAL_PAGES[screen].description);
+      window.scrollTo(0, 0);
+    } else if (screen === "notFound") {
+      document.title = "Link not valid | PAXO";
       window.scrollTo(0, 0);
     } else {
       document.title = "Paxo — Book venues without the wait";
@@ -2407,6 +2419,7 @@ export default function App() {
   const [venues, setVenues] = useState([]);
   const [venuesLoading, setVenuesLoading] = useState(false);
   const [venuesError, setVenuesError] = useState("");
+  const [venuesLoaded, setVenuesLoaded] = useState(false); // true only after a load that succeeded
   const [selectedVenue, setSelectedVenue] = useState(null);
   // Which of the venue's photos the detail-page hero is showing. Reset to the
   // cover photo whenever a different venue is opened.
@@ -2559,6 +2572,7 @@ export default function App() {
         )
       );
       setVenues(data);
+      setVenuesLoaded(true);
     } catch (e) {
       console.error(e);
       // Distinguish "the fetch failed" from "there are genuinely no venues" --
@@ -3047,13 +3061,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Still loading, the load failed, or there are no venues at all: wait. Never claim a link is invalid on an unknown.
     if (!pendingDeepLink || venues.length === 0) return;
     const match = venues.find((v) => v[pendingDeepLink.field] === pendingDeepLink.code);
-    if (match) openVenue(match, pendingDeepLink.viaFriend);
+    if (match) {
+      openVenue(match, pendingDeepLink.viaFriend);
+      setPendingDeepLink(null);
+      // Clean the URL so refresh/back doesn't keep re-triggering the deep link.
+      window.history.replaceState(null, "", "/");
+      return;
+    }
+    // A real, finished load of a non-empty venue list that has no venue with this code: the link is not valid.
+    if (!venuesLoaded || venuesLoading || venuesError) return;
     setPendingDeepLink(null);
-    // Clean the URL so refresh/back doesn't keep re-triggering the deep link.
-    window.history.replaceState(null, "", "/");
-  }, [venues, pendingDeepLink]);
+    setScreen("notFound");
+  }, [venues, pendingDeepLink, venuesLoaded, venuesLoading, venuesError]);
 
   // the signed-in user's token, read at call time (party_public needs auth.uid() in 'testers' mode)
   const partyTokenRef = useRef(null);
@@ -5958,6 +5980,38 @@ export default function App() {
         )}
 
         {LEGAL_PAGES[screen] && <LegalPage page={screen} />}
+
+        {screen === "notFound" && (
+          <div className="max-w-xl py-8" data-testid="link-not-found">
+            <h1 className="font-cg text-3xl sm:text-4xl font-semibold text-cg-ink mb-3">This link isn't valid</h1>
+            <p className="text-[16px] leading-relaxed text-cg-muted mb-6">
+              We couldn't find a venue for the link you opened. It may be old or mistyped.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="rounded-full bg-cg-gold text-cg-ink text-sm font-semibold px-5 py-2.5"
+                onClick={() => {
+                  window.history.replaceState(null, "", "/");
+                  setScreen("browse");
+                }}
+              >
+                Go to the PAXO home page
+              </button>
+              <button
+                type="button"
+                className="rounded-full border border-paxo-maroon text-paxo-maroon text-sm font-semibold px-5 py-2.5"
+                onClick={() => {
+                  window.history.replaceState(null, "", "/");
+                  setScreen("browse");
+                  setTimeout(scrollToVenues, 400);
+                }}
+              >
+                See all venues
+              </button>
+            </div>
+          </div>
+        )}
 
         {screen === "help" && (
           <div className="max-w-lg">
