@@ -1144,7 +1144,7 @@ function ReviewMenuBody({ pkg, venue, nowMs }) {
               {pkg.offer ? (
                 <OfferNote offer={pkg.offer} nowMs={nowMs} />
               ) : (
-                <span className="text-emerald-600 font-semibold text-xs">({pkg.discount_percent}% off)</span>
+                <span className="text-paxo-offertext font-semibold text-xs">({pkg.discount_percent}% off)</span>
               )}
             </p>
           ) : (
@@ -4684,7 +4684,7 @@ export default function App() {
                         {p.offer ? (
                           <OfferNote offer={p.offer} nowMs={offerFeed.nowMs} />
                         ) : (
-                          <span className="block text-emerald-500 font-semibold text-xs">
+                          <span className="block text-paxo-offertext font-semibold text-xs">
                             {p.discount_percent}% off
                           </span>
                         )}
@@ -4984,13 +4984,13 @@ export default function App() {
                 <div className="bg-surface border border-white/10 rounded-2xl p-4 text-sm">
                   <h3 className="font-display font-semibold text-ink mb-2">Booking summary</h3>
                   {selectedPackage?.offer ? (
-                    <p className="text-xs text-emerald-500 font-semibold mb-1" data-testid="offer-summary-line">
+                    <p className="text-xs text-paxo-offertext font-semibold mb-1" data-testid="offer-summary-line">
                       Limited-time offer: {selectedPackage.offer.percent}% off — {inr(selectedPackage.price_per_head)} per
                       person before the offer
                     </p>
                   ) : (
                     selectedPackage?.discount_percent > 0 && (
-                      <p className="text-xs text-emerald-500 font-semibold mb-1">
+                      <p className="text-xs text-paxo-offertext font-semibold mb-1">
                         {selectedPackage.discount_percent}% off — {inr(selectedPackage.price_per_head)} per
                         person before the offer
                       </p>
@@ -5418,7 +5418,7 @@ export default function App() {
                               {Number(b.offer_percent) > 0 && (
                                 <div className="flex justify-between gap-4" data-testid="booking-offer-line">
                                   <dt className="text-haze">Limited-time offer</dt>
-                                  <dd className="text-right text-emerald-500 font-medium">{Number(b.offer_percent)}% off applied</dd>
+                                  <dd className="text-right text-paxo-offertext font-medium">{Number(b.offer_percent)}% off applied</dd>
                                 </div>
                               )}
                               <div className="flex justify-between gap-4 border-t border-white/10 pt-1 mt-1">

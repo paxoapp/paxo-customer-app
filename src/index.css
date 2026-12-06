@@ -289,6 +289,8 @@
   --paxo-ink: #1b1713;
   --paxo-gold-shadow: 0 6px 16px rgba(236, 190, 62, 0.4);
   --paxo-maroon-text-rgb: 128 0 32; /* maroon used as text or outline: #800020 on light, rose on dark */
+  --paxo-offer-rgb: 21 128 61; /* offer tag fill #15803D, white text 5:1 */
+  --paxo-offer-text-rgb: 21 128 61; /* offer text on light: #15803D */
   /* Cream and Gold page colours (Tailwind cg-*) */
   --cg-bg: 239 235 226;
   --cg-ink: 27 23 19;
@@ -440,6 +442,7 @@
   --c-amber: var(--paxo-gold-rgb); /* gold buttons and gold text, 10:1 on dark */
   --paxo-gold-text-rgb: 236 190 62;
   --paxo-maroon-text-rgb: 240 154 172; /* #F09AAC, 7.5-9:1 on dark */
+  --paxo-offer-text-rgb: 74 222 128; /* offer text on dark: #4ADE80, 10:1 (the tag fill stays #15803D with white text) */
   --paxo-soon-bg: #3a2c14;
   --cg-bg: 23 13 11;
   --cg-ink: 245 241 238;
