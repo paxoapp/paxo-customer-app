@@ -218,6 +218,24 @@ ${staticFooterHtml({
 </html>
 `;
 
+// Served by Vercel with a real 404 status for any address that is not a page, a file or an app link (vercel.json).
+// Every link is absolute because this one file is shown at whatever address was asked for. noindex, no canonical.
+const notFoundPage = () => {
+  const html = head({ title: "Page not found | PAXO", desc: "This page does not exist.", path: "/" })
+    .replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex, nofollow" />')
+    .replace(/<link rel="canonical"[^>]*>\n/, "")
+    .replace(/<meta property="og:[^>]*>\n/g, "")
+    .replace(/<meta name="twitter:[^>]*>\n/g, "");
+  return (
+    html +
+    `<h1>Page not found</h1>
+<p class="sub">We could not find the page you asked for. It may have moved, or the link may be wrong.</p>
+<div class="cta"><a class="btn gold" href="/">Go to the PAXO home page</a><a class="btn ghost" href="/venues/">See all venues</a></div>
+` +
+    footer
+  );
+};
+
 const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 const mapsLink = (v) =>
   v.google_maps_url ||
@@ -838,6 +856,7 @@ async function main() {
     writeFileSync(`public${def.path}index.html`, landingPage(def, entries));
   }
   console.log(`make-venue-pages: wrote ${LANDINGS.length} landing pages`);
+  writeFileSync("public/404.html", notFoundPage());
   writeFileSync("public/sitemap.xml", sitemap(entries));
   writeFileSync("public/robots.txt", ROBOTS);
   console.log(`make-venue-pages: wrote ${entries.length} venue pages: ${readdirSync("public/venues").filter((f) => f !== "index.html").join(", ")}`);

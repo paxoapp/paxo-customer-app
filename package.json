@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/make-venue-pages.mjs && vite build && node scripts/make-about.mjs",
+    "build": "node scripts/make-venue-pages.mjs && vite build && node scripts/make-about.mjs && node scripts/check-routes.mjs",
     "venue-pages": "node scripts/make-venue-pages.mjs",
     "preview": "vite preview"
   },
