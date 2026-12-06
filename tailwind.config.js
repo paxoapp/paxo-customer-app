@@ -29,6 +29,8 @@ export default {
           gold: "rgb(var(--paxo-gold-rgb) / <alpha-value>)",
           goldtext: "rgb(var(--paxo-gold-text-rgb) / <alpha-value>)",
           maroon: "rgb(var(--paxo-maroon-rgb) / <alpha-value>)",
+          offer: "rgb(var(--paxo-offer-rgb) / <alpha-value>)",
+          offertext: "rgb(var(--paxo-offer-text-rgb) / <alpha-value>)",
           maroondeep: "var(--paxo-maroon-deep)",
           maroonsoft: "var(--paxo-maroon-soft)",
           soon: "var(--paxo-soon-bg)",

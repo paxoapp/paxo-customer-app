@@ -11,7 +11,7 @@ export function OfferTag({ percent, endsAtMs, nowMs, variant }) {
     <span
       className={
         variant === "cream"
-          ? "inline-flex items-center text-[13px] font-bold text-white bg-paxo-maroon rounded-md px-2.5 py-1 leading-tight shadow-sm"
+          ? "inline-flex items-center text-[13px] font-bold text-white bg-paxo-offer rounded-md px-2.5 py-1 leading-tight shadow-sm"
           : "inline-block text-[10px] font-semibold text-[#170D0B] bg-amber rounded px-2 py-0.5 leading-tight"
       }
       data-testid="offer-tag"
@@ -27,7 +27,7 @@ export function OfferNote({ offer, nowMs, className = "" }) {
   const left = countdownLabel(offer.endsAtMs, nowMs);
   if (!left) return null;
   return (
-    <span className={`block text-xs text-emerald-500 font-semibold ${className}`} data-testid="offer-note">
+    <span className={`block text-xs text-paxo-offertext font-semibold ${className}`} data-testid="offer-note">
       Limited-time offer · {left}
       <span className="block font-normal text-haze/80">{endsAtLabel(offer.endsAtMs, nowMs)}</span>
     </span>
