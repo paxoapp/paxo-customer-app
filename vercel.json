@@ -17,8 +17,49 @@
     }
   ],
   "rewrites": [
-    { "source": "/venues", "destination": "/venues/index.html" },
-    { "source": "/venues/:slug", "destination": "/venues/:slug/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/venues",
+      "destination": "/venues/index.html"
+    },
+    {
+      "source": "/venues/:slug",
+      "destination": "/venues/:slug/index.html"
+    },
+    {
+      "source": "/v/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/v/:code/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/invite/friend/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/invite/friend/:code/",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/v/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/invite/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }
