@@ -300,7 +300,7 @@ ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ""}
   return h;
 }
 
-// Extra, venue-specific words for two venues in the same building, so their pages are not near-duplicates.
+// Extra, venue-specific words for a few venues (two of them share a building, so their pages are not near-duplicates).
 // Only these slugs are affected; every other venue page is generated exactly as before.
 const VENUE_SEO = {
   "the-sky-high-noida": {
@@ -334,6 +334,20 @@ const VENUE_SEO = {
     alsoName: "The Sky High",
     alsoSlug: "the-sky-high-noida",
     alsoRest: " is on the same floor of the same building. It is a rooftop dining and nightlife venue for up to 220 guests.",
+  },
+  "upgrade-kitchen-and-bar-delhi": {
+    title: "Upgrade Kitchen & Bar, New Friends Colony, Delhi – Unlimited Food & Drinks",
+    desc: (from) => `Upgrade Kitchen & Bar in New Friends Colony, Delhi: 4 unlimited food & drinks packages from ${from} per person, DJ included, for groups of 15 to 170. Book on PAXO.`,
+    about: [
+      "Upgrade Kitchen & Bar is a bar and restaurant on the 1st floor of The India Mall in New Friends Colony, Delhi. Groups come for sharing platters, tandoori kebabs, wok favourites and a full bar, with a DJ keeping the energy up.",
+      "It takes parties of 15 up to 170 guests. Choose a Silver food-and-mocktails package or a Gold, Diamond or Platinum package with liquor, and send one booking request on PAXO.",
+    ],
+    faq: [
+      ["What unlimited packages does Upgrade Kitchen & Bar offer?", "Four: Silver at ₹1,499 per person (food, mocktails and soft beverages, no alcohol), Gold at ₹2,499 (whiskey, vodka, rum and beer), Diamond at ₹3,499 (whiskey, vodka, gin, rum and beer) and Platinum at ₹4,499 (premium whiskey, vodka, rum and beer)."],
+      ["What is the minimum group size?", "Every package needs at least 15 guests. The venue holds up to 170 guests."],
+      ["Is a DJ included?", "Yes, all four packages include a DJ. Liquor is served for 3 hours, and alcohol is served only to guests aged 25 and above."],
+      ["What is not included?", "Juices, Red Bull, canned products and bottled water are charged separately."],
+    ],
   },
 };
 
@@ -438,9 +452,9 @@ ${pkgs.map((p) => packageHtml(v, p)).join("\n")}
 <p class="muted">Message PAXO on WhatsApp at <a href="${esc(waLink(`Hi PAXO, I'd like to book at ${v.name}, ${place}.`))}">${WHATSAPP_LABEL}</a> with your date, time, number of guests and package, or book directly in the <a href="${esc(appLink)}">PAXO app</a>. Prices are per person; menus and brands are as listed by the venue and may change with availability.</p>
 ${seo ? `<h2>Frequently asked questions</h2>
 <div class="faq">${seo.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("\n")}</div>
-<h2>Also in Skymark One</h2>
+${seo.alsoSlug ? `<h2>Also in Skymark One</h2>
 <p><a href="/venues/${seo.alsoSlug}/">${esc(seo.alsoName)}</a>${esc(seo.alsoRest)}</p>
-` : ""}<p><a href="/venues/">See all PAXO venues in Delhi, Gurugram and Noida</a></p>
+` : ""}` : ""}<p><a href="/venues/">See all PAXO venues in Delhi, Gurugram and Noida</a></p>
 </main>
 `;
   return body + footer;
