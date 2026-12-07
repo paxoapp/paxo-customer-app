@@ -349,6 +349,20 @@ const VENUE_SEO = {
       ["What is not included?", "Juices, Red Bull, canned products and bottled water are charged separately."],
     ],
   },
+  "moets-since-1965-gurugram": {
+    title: "Moets Since 1965, Sector 70, Gurugram – Unlimited Food & Drinks",
+    desc: (from) => `Moets Since 1965 at Elan Epic Mall, Sector 70, Gurugram: 5 unlimited food & drinks packages from ${from} per person, for groups of 20 to 100. Book on PAXO.`,
+    about: [
+      "Moets Since 1965 serves gourmet Indian and Chinese cuisine at Elan Epic Mall in Sector 70, Gurugram. Groups come for an unlimited spread of veg and non-veg starters, mains and desserts.",
+      "It takes parties of 20 up to 100 guests. Choose the Kitty Party food package or a Silver, Gold, Platinum or Diamond package with liquor, and send one booking request on PAXO.",
+    ],
+    faq: [
+      ["What unlimited packages does Moets Since 1965 offer?", "Five: Kitty Party at ₹999 per person (food, soft drinks and juices, no alcohol), Silver at ₹2,199 (whisky, vodka and rum), Gold at ₹2,499 (whisky, beer and vodka), Platinum at ₹2,899 (whisky, beer, vodka and gin) and Diamond at ₹3,899 (whisky, beer, vodka and gin)."],
+      ["What is the minimum group size?", "Every package needs at least 20 guests. The venue holds up to 100 guests."],
+      ["Is a DJ included?", "No, a DJ is not included in any package. Package food and drinks are served for 3 hours, and alcohol is served only to guests aged 25 and above."],
+      ["What should I know before booking?", "Menu choices must be made 24 hours before the party. The venue closes at 11:30 PM and guests leave by 11:45 PM. Outside alcohol is not allowed, and canned products are not included."],
+    ],
+  },
 };
 
 function venuePage(v, slug) {
