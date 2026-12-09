@@ -11,7 +11,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 
 const smoothstep = (x) => x * x * (3 - 2 * x);
 const bend = (r) => (Math.abs(r) < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : 0.5 * Math.sign(r));
-const pad2 = (n) => String(n).padStart(2, "0");
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const P = 1400;
 const ADVANCE_MS = 4000;
@@ -395,20 +394,14 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
             <span key={li} className={`venue-arc__mask venue-arc__line${li}`}>
               {slide && capPrev && (
                 <span key={`o${caption.key}`} className="venue-arc__out" style={{ "--dir": caption.dir }} aria-hidden="true">
-                  {lines(capPrev)[li] || " "}
+                  <span className="venue-arc__text">{lines(capPrev)[li] || " "}</span>
                 </span>
               )}
-              <span key={`i${caption.key}`} className={slide ? "venue-arc__in" : ""} style={{ "--dir": caption.dir }}>
-                {text || " "}
+              <span key={`i${caption.key}`} className={`venue-arc__cur${slide ? " venue-arc__in" : ""}`} style={{ "--dir": caption.dir }}>
+                <span className="venue-arc__text">{text || " "}</span>
               </span>
             </span>
           ))}
-          <span className="venue-arc__progress" aria-hidden="true">
-            <span style={{ transform: `scaleX(${(active + 1) / n})` }} />
-          </span>
-          <span className="venue-arc__count">
-            {pad2(active + 1)} / {pad2(n)}
-          </span>
         </div>
         <button type="button" className="venue-arc__arrow" aria-label="Next venue" disabled={active >= n - 1} onClick={() => arrow(1)}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>

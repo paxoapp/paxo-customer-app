@@ -2484,7 +2484,7 @@ export default function App() {
   const [addonOfferError, setAddonOfferError] = useState({}); // { [addonRequestId]: message }
   const [bookingsTab, setBookingsTab] = useState("all"); // My requests status filter
 
-  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroIndex, setHeroIndex] = useState(2); // home arc starts on the 3rd venue, so cards show on both sides
   const [selectedCity, setSelectedCity] = useState(null);
   const [priceSort, setPriceSort] = useState(""); // '' | 'asc' | 'desc'
   // Cities customers can actually book in today, vs. ones shown so people
