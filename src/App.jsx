@@ -3172,7 +3172,7 @@ export default function App() {
     if (session) loadProfile(session.token, session.userId);
   }, [session, loadProfile]);
 
-  // Hero carousel: HomeHero auto-advances every 4 seconds (paused while a finger is on the hero).
+  // Hero venue arc: VenueArc auto-advances every 4 seconds (paused while a finger is on it).
 
   async function saveProfile(e) {
     e.preventDefault();
@@ -4237,7 +4237,6 @@ export default function App() {
               priceOf={(v) => (minPackagePrice(v, withOffer) != null ? inr(minPackagePrice(v, withOffer)) : "")}
               placeOf={(v) => `${v.area ? `${v.area}, ` : ""}${v.city}`}
               onOpen={(v) => v && openVenue(v)}
-              onImgError={hideBrokenImg}
             />
             {venues.length > 0 && (
               <HomeStats

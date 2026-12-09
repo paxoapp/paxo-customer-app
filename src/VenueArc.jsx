@@ -19,7 +19,7 @@ const RESUME_MS = 6000;
 const TAP_SLOP = 8;
 
 function cardWidth() {
-  return Math.min(window.innerWidth * 0.62, 250);
+  return Math.min(window.innerWidth * 0.48, 250);
 }
 
 // Opening transition: a fixed overlay holding a clone of the tapped photo grows from the card's box to full screen.
@@ -62,7 +62,8 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
   const n = venues.length;
   const boxRef = useRef(null);
   const cardRefs = useRef([]);
-  const widthFrac = useRef([]); // visible slice width / full card width, per card (kept for tap hit-testing)
+  const shown = useRef([]); // is the card drawn (not culled)?
+  const lastW = useRef([]); // last width written, so unchanged widths are not rewritten
   const zOf = useRef([]);
   const sim = useRef({ s: active, T: active, dragging: false, raf: 0, last: 0, slowRun: 0 });
   const ptr = useRef(null);
@@ -70,7 +71,7 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
   const fingerDown = useRef(false);
   const [W, setW] = useState(() => (typeof window === "undefined" ? 240 : cardWidth()));
   const [lite, setLite] = useState(false);
-  const [near, setNear] = useState(() => new Set([0, 1, 2, -1, -2].map((d) => active + d)));
+  const [near, setNear] = useState(() => new Set([-3, -2, -1, 0, 1, 2, 3].map((d) => active + d)));
   const [caption, setCaption] = useState({ cur: active, prev: null, dir: 1, key: 0 });
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -107,7 +108,7 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
       const u = r * step + (W - sw + 1.4 * gap) * bend(r);
       if (Math.abs(u) > 1.95 * U) {
         el.style.visibility = "hidden";
-        widthFrac.current[i] = 0;
+        shown.current[i] = false;
         continue;
       }
       const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
@@ -117,15 +118,20 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
       const x = xsc(u) * k;
       const y = (H * 0.5 * (1 - sc) * 0.42 + o * H * 0.012) * k;
       const w = sw + (W - sw) * o;
-      const inset = ((W - w) / 2).toFixed(2);
       const rotY = Math.sign(u) * Math.min(1, Math.abs(u) / U) * 26 * (1 - o);
       el.style.visibility = "";
-      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateZ(${(-3 * o).toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg)`;
-      el.style.clipPath = `inset(0px ${inset}px round 8px)`;
+      // Only the one or two cards growing or shrinking change width in a frame; the photo layer inside keeps the
+      // full card width and stays centred, so a side card shows a centred slice of the same photo.
+      if (Math.abs((lastW.current[i] ?? -1) - w) > 0.05) {
+        el.style.width = `${w.toFixed(2)}px`;
+        el.style.setProperty("--slice", `${((w - W) / 2).toFixed(2)}px`);
+        lastW.current[i] = w;
+      }
+      el.style.transform = `translate3d(${(x - w / 2).toFixed(2)}px, ${(y - H / 2).toFixed(2)}px, ${z.toFixed(2)}px) rotateZ(${(-3 * o).toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg)`;
       el.style.zIndex = String(Math.round(3000 + z));
       el.style.setProperty("--o", o.toFixed(3));
-      el.style.setProperty("--shade", Math.min(0.6, (1 - o) * 0.5 + (1 - sc) * 0.32).toFixed(3));
-      widthFrac.current[i] = w / W;
+      el.style.setProperty("--shade", Math.min(0.45, (1 - o) * 0.35 + (1 - sc) * 0.3).toFixed(3));
+      shown.current[i] = true;
       zOf.current[i] = z;
     }
   }, [n, W, H, sw, gap, step, U, xsc]);
@@ -181,7 +187,7 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
       kick();
     }
     setNear((prev) => {
-      const want = [active - 2, active - 1, active, active + 1, active + 2];
+      const want = [active - 3, active - 2, active - 1, active, active + 1, active + 2, active + 3];
       return want.every((x) => prev.has(x)) ? prev : new Set([...prev, ...want]);
     });
     setCaption((c) => (c.cur === active ? c : { cur: active, prev: c.cur, dir: active > c.cur ? 1 : -1, key: c.key + 1 }));
@@ -221,25 +227,18 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
     const v = venues[i];
     if (!v) return;
     const el = cardRefs.current[i];
-    let rect = null;
-    if (el) {
-      const b = el.getBoundingClientRect();
-      const f = widthFrac.current[i] || 1;
-      const cx = (b.left + b.right) / 2, half = (b.width * f) / 2;
-      rect = { left: cx - half, right: cx + half, top: b.top, bottom: b.bottom };
-    }
+    const rect = el ? el.getBoundingClientRect() : null;
     openWithOverlay(rect, imageOf(v), () => onOpen(v));
   };
 
-  // Which visible card is under a screen point? Top-most (nearest) first; uses each card's clipped on-screen box.
+  // Which visible card is under a screen point? Top-most (nearest) first, from each card's on-screen box.
   const cardAt = (x, y) => {
     let best = -1, bestZ = -Infinity;
     for (let i = 0; i < n; i++) {
       const el = cardRefs.current[i];
-      if (!el || !widthFrac.current[i]) continue;
+      if (!el || !shown.current[i]) continue;
       const b = el.getBoundingClientRect();
-      const cx = (b.left + b.right) / 2, half = (b.width * widthFrac.current[i]) / 2;
-      if (x >= cx - half && x <= cx + half && y >= b.top && y <= b.bottom && zOf.current[i] > bestZ) {
+      if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom && zOf.current[i] > bestZ) {
         best = i;
         bestZ = zOf.current[i];
       }
@@ -367,17 +366,19 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
                 aria-current={i === active ? "true" : undefined}
                 onClick={(e) => onCardClick(e, i)}
               >
-                {src && near.has(i) ? (
-                  <img src={src} alt="" loading="lazy" decoding="async" draggable="false" className="venue-arc__photo" />
-                ) : (
-                  <span className="venue-arc__photo venue-arc__photo--empty" />
-                )}
-                <span className="venue-arc__shade" aria-hidden="true" />
-                <span className="venue-arc__info" aria-hidden="true">
-                  <span className="venue-arc__info-name font-cg">{v.name}</span>
-                  <span className="venue-arc__info-place">{placeOf(v)}</span>
-                  {price && <span className="venue-arc__info-price">from {price} / head</span>}
+                <span className="venue-arc__content">
+                  {src && near.has(i) ? (
+                    <img src={src} alt="" loading="lazy" decoding="async" draggable="false" className="venue-arc__photo" />
+                  ) : (
+                    <span className="venue-arc__photo venue-arc__photo--empty" />
+                  )}
+                  <span className="venue-arc__info" aria-hidden="true">
+                    <span className="venue-arc__info-name font-cg">{v.name}</span>
+                    <span className="venue-arc__info-place">{placeOf(v)}</span>
+                    {price && <span className="venue-arc__info-price">from {price} / head</span>}
+                  </span>
                 </span>
+                <span className="venue-arc__shade" aria-hidden="true" />
                 <span className="venue-arc__spine-name" aria-hidden="true">{v.name}</span>
               </button>
             );

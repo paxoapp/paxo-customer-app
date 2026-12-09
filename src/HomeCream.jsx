@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { whatsappLink } from "./whatsapp";
 import VenueArc from "./VenueArc";
 
@@ -6,7 +6,6 @@ import VenueArc from "./VenueArc";
 // already has (the live venue list, the featured venue, the lowest price). Nothing here is hard-coded data.
 
 export const CG_HEADING = "font-cg font-semibold text-cg-ink";
-const SHADOW = { textShadow: "0 2px 14px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)" };
 const GOLD_BTN =
   "cg-focus inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full paxo-gold-btn motion-press";
 
@@ -24,11 +23,9 @@ export function scrollToVenues() {
   document.getElementById("venue-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// Dark photographic hero. The header (absolute, transparent) sits over its top edge.
-// The background is the photo of the venue centred in the arc below (src/VenueArc.jsx), sliding with a parallax
-// when the centre changes. Same venue list and order as the venue list.
+// Home hero: a solid cream band (#EFEBE2 in both themes) right under the header, holding the headline, the two
+// actions and the curved arc of live venue cards (src/VenueArc.jsx). Same venue list and order as the venue list.
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const SLIDE_MS = 900;
 let headlinePlayed = false; // the headline entrance runs once per page load
 
 function Headline() {
@@ -60,91 +57,26 @@ function Headline() {
     text.split(" ").map((w, i, a) => (
       <span key={`${text}-${i}`}>
         <span className="hl-mask">
-          <span className={`hl-word${gold ? " text-paxo-gold" : ""}`}>{w}</span>
+          <span className={`hl-word${gold ? " hero-cream__gold" : ""}`}>{w}</span>
         </span>
         {i < a.length - 1 ? " " : ""}
       </span>
     ));
   return (
-    <h1 ref={ref} style={SHADOW} className={`font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl text-white ${phase === "pre" ? "hl-pre" : phase === "in" ? "hl-in" : ""}`}>
+    <h1 ref={ref} className={`hero-cream__h1 font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl ${phase === "pre" ? "hl-pre" : phase === "in" ? "hl-in" : ""}`}>
       {words("Book the")} {words("venue", true)} {words("without a wait")}
     </h1>
   );
 }
 
-export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, priceOf, placeOf, onOpen, onImgError }) {
+export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, priceOf, placeOf, onOpen }) {
   const n = venues.length;
-  // Background photo layers: the centred venue, plus the outgoing one while it slides away.
-  const [layers, setLayers] = useState(() => (n ? [{ idx: active, key: 0, role: "base" }] : []));
-  const dirRef = useRef(1);
-  const seen = useRef(active);
-  const keyRef = useRef(0);
-  const reduced = reduceMotion();
-
-  const change = useCallback(
-    (to, dir) => {
-      if (!n) return;
-      dirRef.current = dir || 1;
-      onActiveChange(((to % n) + n) % n);
-    },
-    [n, onActiveChange]
-  );
-
-  // React to a new centred venue (arc swipe, tap on an arrow, auto-advance, or the first venue list load).
-  useEffect(() => {
-    if (!n) return undefined;
-    if (!layers.length) {
-      setLayers([{ idx: active, key: 0, role: "base" }]);
-      seen.current = active;
-      return undefined;
-    }
-    if (seen.current === active) return undefined;
-    const dir = dirRef.current;
-    const k = ++keyRef.current;
-    seen.current = active;
-    dirRef.current = 1;
-    setLayers((ls) => {
-      const top = ls[ls.length - 1];
-      if (reduced) return [{ idx: active, key: k, role: "base" }];
-      return [{ ...top, role: "out", dir }, { idx: active, key: k, role: "in", dir }];
-    });
-    if (reduced) return undefined;
-    const t = setTimeout(() => setLayers((ls) => ls.filter((l) => l.key === k).map((l) => ({ ...l, role: "base" }))), SLIDE_MS + 50);
-    return () => clearTimeout(t);
-  }, [active, n]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Preload the next and previous background photos so a change never shows a blank frame.
-  useEffect(() => {
-    if (n < 2) return;
-    for (const i of [active + 1, active - 1]) {
-      const src = imageOf(venues[((i % n) + n) % n]);
-      if (src) {
-        const im = new Image();
-        im.decoding = "async";
-        im.src = src;
-      }
-    }
-  }, [active, n, venues, imageOf]);
-
   return (
-    <section className="max-w-5xl mx-auto px-5 pt-5" data-testid="home-hero">
-     <div className="relative flex flex-col justify-center min-h-[460px] sm:min-h-[520px] rounded-3xl bg-[#1b1713] text-[#f8f5ee] overflow-hidden">
-      {layers.map((l) => {
-        const v = venues[((l.idx % n) + n) % n];
-        const src = v && imageOf(v);
-        return (
-          <div key={l.key} className={`hero-layer hero-layer--${l.role}`} style={{ "--dir": l.dir || 1 }} aria-hidden="true">
-            {src && <img src={src} alt="" onError={onImgError} decoding="async" draggable="false" className="hero-photo" />}
-          </div>
-        );
-      })}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1b1713]/65 via-[#1b1713]/30 to-[#1b1713]/80" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#1b1713]/85 via-[#1b1713]/45 to-transparent" />
-      <div className="absolute inset-0 bg-[#1b1713]/30 sm:hidden" />
-      <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
-        <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-paxo-gold mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
+    <section className="hero-cream" data-testid="home-hero">
+      <div className="max-w-5xl mx-auto px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
+        <p className="hero-cream__eyebrow text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
         <Headline />
-        <p style={SHADOW} className="mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium text-white max-w-xl leading-relaxed">
+        <p className="hero-cream__text mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium max-w-xl leading-relaxed">
           Unlimited food and drinks packages at restaurants, bars and lounges across Delhi NCR.
         </p>
         <div className="mt-5 sm:mt-8 flex flex-wrap gap-2 sm:gap-3">
@@ -155,18 +87,17 @@ export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, pri
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center whitespace-nowrap border border-[#f8f5ee]/60 text-[#f8f5ee] text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full hover:bg-white/10 motion-ease"
+            className="hero-cream__ghost inline-flex items-center justify-center whitespace-nowrap border text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full motion-ease"
           >
             Chat on WhatsApp
           </a>
         </div>
         {n > 0 && (
           <div className="mt-4 sm:mt-8 -mx-5 sm:-mx-12">
-            <VenueArc venues={venues} active={active} onActiveChange={change} imageOf={imageOf} priceOf={priceOf} placeOf={placeOf} onOpen={onOpen} />
+            <VenueArc venues={venues} active={active} onActiveChange={onActiveChange} imageOf={imageOf} priceOf={priceOf} placeOf={placeOf} onOpen={onOpen} />
           </div>
         )}
       </div>
-     </div>
     </section>
   );
 }
