@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { whatsappLink } from "./whatsapp";
+import VenueArc from "./VenueArc";
 
 // "Cream and Gold" pieces for the home page only (route "/", screen "browse"). Presentational: App.jsx passes in data it
 // already has (the live venue list, the featured venue, the lowest price). Nothing here is hard-coded data.
@@ -24,14 +25,10 @@ export function scrollToVenues() {
 }
 
 // Dark photographic hero. The header (absolute, transparent) sits over its top edge.
-// The background is a slideshow of the live venues' photos (same list and order as the venue list). The featured
-// caption at the bottom is ONE button that opens the active venue. Swipe handlers live on the hero box and ignore
-// pointers that start on a button or link, and the pointer is captured only after a clear horizontal drag, so taps
-// on the caption and the CTAs are never intercepted.
+// The background is the photo of the venue centred in the arc below (src/VenueArc.jsx), sliding with a parallax
+// when the centre changes. Same venue list and order as the venue list.
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const ADVANCE_MS = 4000;
 const SLIDE_MS = 900;
-const RESUME_MS = 6000;
 let headlinePlayed = false; // the headline entrance runs once per page load
 
 function Headline() {
@@ -77,58 +74,46 @@ function Headline() {
 
 export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, priceOf, placeOf, onOpen, onImgError }) {
   const n = venues.length;
-  const cur = n ? venues[((active % n) + n) % n] : null;
-  // Photo layers: the active one, plus the outgoing one while it slides away.
-  const [layers, setLayers] = useState(() => (cur ? [{ idx: active, key: 0, role: "base" }] : []));
-  const [caption, setCaption] = useState({ cur: active, prev: null, dir: 1, key: 0 });
-  const [barKey, setBarKey] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // Background photo layers: the centred venue, plus the outgoing one while it slides away.
+  const [layers, setLayers] = useState(() => (n ? [{ idx: active, key: 0, role: "base" }] : []));
   const dirRef = useRef(1);
   const seen = useRef(active);
   const keyRef = useRef(0);
-  const resumeTimer = useRef(0);
-  const ptr = useRef(null);
-  const boxRef = useRef(null);
   const reduced = reduceMotion();
 
-  const go = useCallback(
+  const change = useCallback(
     (to, dir) => {
-      if (n < 2) return;
-      dirRef.current = dir;
+      if (!n) return;
+      dirRef.current = dir || 1;
       onActiveChange(((to % n) + n) % n);
     },
     [n, onActiveChange]
   );
 
-  // React to a new active venue (auto-advance, swipe, or the first venue list load).
+  // React to a new centred venue (arc swipe, tap on an arrow, auto-advance, or the first venue list load).
   useEffect(() => {
-    if (!n) return;
+    if (!n) return undefined;
     if (!layers.length) {
       setLayers([{ idx: active, key: 0, role: "base" }]);
       seen.current = active;
-      setCaption({ cur: active, prev: null, dir: 1, key: 0 });
-      return;
+      return undefined;
     }
-    if (seen.current === active) return;
+    if (seen.current === active) return undefined;
     const dir = dirRef.current;
     const k = ++keyRef.current;
-    const prevIdx = seen.current;
     seen.current = active;
+    dirRef.current = 1;
     setLayers((ls) => {
       const top = ls[ls.length - 1];
       if (reduced) return [{ idx: active, key: k, role: "base" }];
       return [{ ...top, role: "out", dir }, { idx: active, key: k, role: "in", dir }];
     });
-    setCaption({ cur: active, prev: prevIdx, dir, key: k });
-    setBarKey(k);
-    dirRef.current = 1;
-    if (!reduced) {
-      const t = setTimeout(() => setLayers((ls) => ls.filter((l) => l.key === k).map((l) => ({ ...l, role: "base" }))), SLIDE_MS + 50);
-      return () => clearTimeout(t);
-    }
+    if (reduced) return undefined;
+    const t = setTimeout(() => setLayers((ls) => ls.filter((l) => l.key === k).map((l) => ({ ...l, role: "base" }))), SLIDE_MS + 50);
+    return () => clearTimeout(t);
   }, [active, n]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Preload the next and previous photos so a change never shows a blank frame.
+  // Preload the next and previous background photos so a change never shows a blank frame.
   useEffect(() => {
     if (n < 2) return;
     for (const i of [active + 1, active - 1]) {
@@ -141,65 +126,9 @@ export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, pri
     }
   }, [active, n, venues, imageOf]);
 
-  // Pause while the tab is hidden.
-  useEffect(() => {
-    const onVis = () => setPaused((p) => (document.hidden ? true : ptr.current ? p : false));
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
-  useEffect(() => () => clearTimeout(resumeTimer.current), []);
-
-  // The active story bar's 4s fill drives auto-advance; the last venue goes back to the first.
-  const onBarDone = () => go(active + 1, 1);
-
-  // Swipe on the hero. Ignore pointers that start on any button or link (the caption, the CTAs, the header).
-  const onPointerDown = (e) => {
-    if (n < 2 || (e.button !== undefined && e.button !== 0) || e.target.closest("button, a")) return;
-    ptr.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, horizontal: false, captured: false };
-    clearTimeout(resumeTimer.current);
-    setPaused(true);
-  };
-  const onPointerMove = (e) => {
-    const g = ptr.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
-    if (!g.horizontal && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-      g.horizontal = true;
-      try {
-        boxRef.current.setPointerCapture(e.pointerId);
-        g.captured = true;
-      } catch {
-        /* pointer already gone */
-      }
-    }
-  };
-  const endPointer = (e) => {
-    const g = ptr.current;
-    if (!g || g.id !== e.pointerId) return;
-    ptr.current = null;
-    if (g.captured) {
-      try { boxRef.current.releasePointerCapture(e.pointerId); } catch { /* released */ }
-    }
-    const dx = e.clientX - g.x0;
-    if (e.type === "pointerup" && g.horizontal && Math.abs(dx) > 40) go(dx < 0 ? active + 1 : active - 1, dx < 0 ? 1 : -1);
-    resumeTimer.current = setTimeout(() => setPaused(false), RESUME_MS);
-  };
-
-  const lines = (v) => (v ? [v.name, placeOf(v), priceOf(v) ? `from ${priceOf(v)} / head` : ""] : ["", "", ""]);
-  const capCur = n ? venues[((caption.cur % n) + n) % n] : null;
-  const capPrev = caption.prev != null && n ? venues[((caption.prev % n) + n) % n] : null;
-  const animate = caption.key > 0 && !reduced;
-
   return (
     <section className="max-w-5xl mx-auto px-5 pt-5" data-testid="home-hero">
-     <div
-       ref={boxRef}
-       className="hero-swipe relative flex flex-col justify-center min-h-[460px] sm:min-h-[520px] rounded-3xl bg-[#1b1713] text-[#f8f5ee] overflow-hidden"
-       onPointerDown={onPointerDown}
-       onPointerMove={onPointerMove}
-       onPointerUp={endPointer}
-       onPointerCancel={endPointer}
-     >
+     <div className="relative flex flex-col justify-center min-h-[460px] sm:min-h-[520px] rounded-3xl bg-[#1b1713] text-[#f8f5ee] overflow-hidden">
       {layers.map((l) => {
         const v = venues[((l.idx % n) + n) % n];
         const src = v && imageOf(v);
@@ -231,39 +160,9 @@ export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, pri
             Chat on WhatsApp
           </a>
         </div>
-        {cur && (
-          <div className="mt-6 sm:mt-10 max-w-md">
-            {n > 1 && (
-              <div className="hero-bars" aria-hidden="true">
-                {venues.map((v, i) => (
-                  <span key={i} className="hero-bar">
-                    <span
-                      key={i === active ? `a${barKey}` : "s"}
-                      className={i < active ? "hero-bar__fill hero-bar__fill--done" : i === active ? "hero-bar__fill hero-bar__fill--run" : "hero-bar__fill"}
-                      style={i === active ? { animationPlayState: paused ? "paused" : "running", animationDuration: `${ADVANCE_MS}ms` } : undefined}
-                      onAnimationEnd={i === active ? onBarDone : undefined}
-                    />
-                  </span>
-                ))}
-              </div>
-            )}
-            <button type="button" onClick={() => onOpen(cur)} style={SHADOW} className="hero-caption text-left text-white hover:text-white" aria-label={`Open ${cur.name}`}>
-              {lines(capCur).map((text, li) => (
-                <span key={li} className={`hero-cap-mask hero-cap-line${li}`}>
-                  {animate && capPrev && (
-                    <span key={`o${caption.key}`} className="hero-cap-out" style={{ "--dir": caption.dir }} aria-hidden="true">
-                      {lines(capPrev)[li] || " "}
-                      {li === 0 && <span className="hero-cap-arrow">→</span>}
-                    </span>
-                  )}
-                  <span key={`i${caption.key}`} className={animate ? "hero-cap-in" : ""} style={{ "--dir": caption.dir }}>
-                    {text || " "}
-                    {li === 0 && <span className="hero-cap-arrow" aria-hidden="true">→</span>}
-                  </span>
-                </span>
-              ))}
-            </button>
-            <p className="sr-only" aria-live="polite">{`${cur.name}, ${placeOf(cur)}`}</p>
+        {n > 0 && (
+          <div className="mt-4 sm:mt-8 -mx-5 sm:-mx-12">
+            <VenueArc venues={venues} active={active} onActiveChange={change} imageOf={imageOf} priceOf={priceOf} placeOf={placeOf} onOpen={onOpen} />
           </div>
         )}
       </div>
