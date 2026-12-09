@@ -662,9 +662,9 @@ html[data-theme="light"] body {
 .venue-arc--lite .venue-arc__card { box-shadow: none; }
 
 .venue-arc__caption-row { display: flex; justify-content: center; align-items: flex-start; gap: 12px; padding: 0 24px 4px; }
-/* Phones: keep the caption row out of the floating WhatsApp button's column (48px wide, 20px from the right edge). */
+/* Phones: same space on both sides, so the caption and arrows sit centred under the arc. */
 @media (max-width: 639px) {
-  .venue-arc__caption-row { padding: 0 80px 4px 16px; }
+  .venue-arc__caption-row { padding: 0 16px 4px; }
 }
 .venue-arc__caption { flex: 0 1 260px; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .venue-arc__arrow {
