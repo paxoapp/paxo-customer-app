@@ -363,6 +363,20 @@ const VENUE_SEO = {
       ["What should I know before booking?", "Menu choices must be made 24 hours before the party. The venue closes at 11:30 PM and guests leave by 11:45 PM. Outside alcohol is not allowed, and canned products are not included."],
     ],
   },
+  "roohani-by-noiz-delhi": {
+    title: "Roohani By Noiz, Ansal Plaza, Delhi – Unlimited Food & Drinks",
+    desc: (from) => `Roohani By Noiz at Ansal Plaza, Andrews Ganj, Delhi: 3 unlimited food & drinks packages from ${from} per person, all taxes included, for groups of 20 to 200. Book on PAXO.`,
+    about: [
+      "Roohani By Noiz is a cafe and bar on the ground floor of Ansal Plaza in Andrews Ganj, Delhi. It has a full cocktail, spirits and food menu, and its packages give groups 3 hours of unlimited food and drinks.",
+      "It takes parties of 20 up to 200 guests. Choose a Silver, Gold or Platinum package, and send one booking request on PAXO.",
+    ],
+    faq: [
+      ["What unlimited packages does Roohani By Noiz offer?", "Three: Silver at ₹2,500 per person, Gold at ₹3,500 and Platinum at ₹6,000. All three include alcohol and differ in the liquor brands served. Prices include all taxes."],
+      ["What food is included?", "Every package lets you choose 3 veg starters, 3 non-veg starters, 2 veg mains, 2 non-veg mains and 1 dessert."],
+      ["How long does a package last?", "Each package gives you 3 hours of unlimited food and drinks."],
+      ["How many guests can Roohani By Noiz host?", "Every package needs at least 20 guests, and the venue can host up to 200 guests."],
+    ],
+  },
 };
 
 function venuePage(v, slug) {
