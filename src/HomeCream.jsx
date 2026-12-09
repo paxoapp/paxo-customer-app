@@ -1,11 +1,11 @@
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { whatsappLink } from "./whatsapp";
+import VenueArc from "./VenueArc";
 
 // "Cream and Gold" pieces for the home page only (route "/", screen "browse"). Presentational: App.jsx passes in data it
 // already has (the live venue list, the featured venue, the lowest price). Nothing here is hard-coded data.
 
 export const CG_HEADING = "font-cg font-semibold text-cg-ink";
-const SHADOW = { textShadow: "0 2px 14px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5)" };
 const GOLD_BTN =
   "cg-focus inline-flex items-center justify-center whitespace-nowrap bg-cg-gold text-cg-ink text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full paxo-gold-btn motion-press";
 
@@ -23,48 +23,60 @@ export function scrollToVenues() {
   document.getElementById("venue-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// Dark photographic hero. The header (absolute, transparent) sits over its top edge.
-export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpenFeatured, onImgError, onImgLoad, onSkip }) {
-  // The photo must never be shown bigger than its real size (it would look soft): a photo narrower than the card is
-  // skipped in the carousel (that venue stays in the list below). If every photo is small, show them anyway.
-  const skips = useRef(0);
-  const handleLoad = (e) => {
-    onImgLoad && onImgLoad(e);
-    // How much the browser enlarges the photo to cover the card (object-cover), counting the screen's pixel density
-    // (up to 1.5x): above 1 means it is being stretched and looks soft.
-    const img = e.target;
-    const cover = Math.max(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
-    const small = cover * Math.min(window.devicePixelRatio || 1, 1.5) > 1;
-    if (small && skips.current < dots) {
-      skips.current += 1;
-      onSkip && onSkip();
-    } else if (!small) {
-      skips.current = 0;
+// Home hero: a solid cream band (#EFEBE2 in both themes) right under the header, holding the headline, the two
+// actions and the curved arc of live venue cards (src/VenueArc.jsx). Same venue list and order as the venue list.
+const reduceMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+let headlinePlayed = false; // the headline entrance runs once per page load
+
+function Headline() {
+  const ref = useRef(null);
+  const lineCount = useRef(1);
+  const [phase, setPhase] = useState(() => (headlinePlayed || reduceMotion() ? "done" : "pre"));
+  useLayoutEffect(() => {
+    if (phase !== "pre") return undefined;
+    // Group the words into the lines the browser drew, then stagger by line.
+    const words = [...ref.current.querySelectorAll(".hl-word")];
+    let line = -1, top = null;
+    for (const w of words) {
+      const t = w.parentElement.offsetTop;
+      if (top === null || Math.abs(t - top) > 4) { line += 1; top = t; }
+      w.style.animationDelay = `${line * 80}ms`;
     }
-  };
+    lineCount.current = line + 1;
+    headlinePlayed = true;
+    setPhase("in");
+    return undefined;
+  }, [phase]);
+  // Once every line is up, drop the masks (they would clip the headline's soft shadow).
+  useEffect(() => {
+    if (phase !== "in") return undefined;
+    const t = setTimeout(() => setPhase("done"), 700 + Math.max(0, lineCount.current - 1) * 80 + 60);
+    return () => clearTimeout(t);
+  }, [phase]);
+  const words = (text, gold) =>
+    text.split(" ").map((w, i, a) => (
+      <span key={`${text}-${i}`}>
+        <span className="hl-mask">
+          <span className={`hl-word${gold ? " hero-cream__gold" : ""}`}>{w}</span>
+        </span>
+        {i < a.length - 1 ? " " : ""}
+      </span>
+    ));
   return (
-    <section className="max-w-5xl mx-auto px-5 pt-5" data-testid="home-hero">
-     <div className="relative flex flex-col justify-center min-h-[460px] sm:min-h-[520px] rounded-3xl bg-[#1b1713] text-[#f8f5ee] overflow-hidden">
-      {heroImg && (
-        <img
-          key={heroImg}
-          src={heroImg}
-          alt=""
-          onError={onImgError}
-          onLoad={handleLoad}
-          decoding="async"
-          className="cg-fade absolute inset-0 w-full h-full object-cover object-center"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1b1713]/65 via-[#1b1713]/30 to-[#1b1713]/80" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#1b1713]/85 via-[#1b1713]/45 to-transparent" />
-      <div className="absolute inset-0 bg-[#1b1713]/30 sm:hidden" />
-      <div className="relative px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
-        <p style={SHADOW} className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-paxo-gold mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
-        <h1 style={SHADOW} className="font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl text-white">
-          Book the <span className="text-paxo-gold">venue</span> without a wait
-        </h1>
-        <p style={SHADOW} className="mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium text-white max-w-xl leading-relaxed">
+    <h1 ref={ref} className={`hero-cream__h1 font-cg font-bold text-[44px] leading-[1.08] sm:text-[64px] max-w-2xl ${phase === "pre" ? "hl-pre" : phase === "in" ? "hl-in" : ""}`}>
+      {words("Book the")} {words("venue", true)} {words("without a wait")}
+    </h1>
+  );
+}
+
+export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, priceOf, placeOf, onOpen }) {
+  const n = venues.length;
+  return (
+    <section className="hero-cream" data-testid="home-hero">
+      <div className="max-w-5xl mx-auto px-5 sm:px-12 pt-8 pb-20 sm:pt-14 sm:pb-24">
+        <p className="hero-cream__eyebrow text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] mb-3 sm:mb-4">Delhi · Noida · Gurugram</p>
+        <Headline />
+        <p className="hero-cream__text mt-3 sm:mt-5 text-[15px] sm:text-lg font-medium max-w-xl leading-relaxed">
           Unlimited food and drinks packages at restaurants, bars and lounges across Delhi NCR.
         </p>
         <div className="mt-5 sm:mt-8 flex flex-wrap gap-2 sm:gap-3">
@@ -75,32 +87,17 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center whitespace-nowrap border border-[#f8f5ee]/60 text-[#f8f5ee] text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full hover:bg-white/10 motion-ease"
+            className="hero-cream__ghost inline-flex items-center justify-center whitespace-nowrap border text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full motion-ease"
           >
             Chat on WhatsApp
           </a>
         </div>
-        {featured && (
-          <div className="mt-6 sm:mt-10 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <button type="button" onClick={onOpenFeatured} style={SHADOW} className="text-left text-white hover:text-white">
-              <span className="uppercase tracking-[0.2em] text-[12px] font-medium text-paxo-gold block mb-0.5">Featured</span>
-              <span className="font-cg text-lg sm:text-xl font-semibold">{featured.name}</span>
-              <span className="text-white/90 text-sm sm:text-[15px]">
-                {" "}
-                · {featured.area ? `${featured.area}, ` : ""}
-                {featured.city}
-                {heroPrice ? ` · from ${heroPrice} / head` : ""}
-              </span>
-            </button>
-            <div className="flex gap-1.5 shrink-0" aria-hidden="true">
-              {Array.from({ length: dots }).map((_, i) => (
-                <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === activeDot ? "bg-paxo-gold" : "bg-white/30"}`} />
-              ))}
-            </div>
+        {n > 0 && (
+          <div className="mt-4 sm:mt-8 -mx-5 sm:-mx-12">
+            <VenueArc venues={venues} active={active} onActiveChange={onActiveChange} imageOf={imageOf} priceOf={priceOf} placeOf={placeOf} onOpen={onOpen} />
           </div>
         )}
       </div>
-     </div>
     </section>
   );
 }

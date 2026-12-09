@@ -544,3 +544,169 @@ html[data-theme="light"] body {
   color: #7a5a00 !important;
 }
 
+
+/* Home hero: solid cream band in both themes (src/HomeCream.jsx). Contrast on #EFEBE2: #141414 15.5:1,
+   #3A3631 10.1:1, gold word #8A6400 4.5:1, small gold #7A5A00 5.4:1. */
+.hero-cream { background: #efebe2; overflow: hidden; }
+.hero-cream__h1 { color: #141414; }
+.hero-cream__gold { color: #8a6400; }
+.hero-cream__eyebrow { color: #7a5a00; }
+.hero-cream__text { color: #3a3631; }
+.hero-cream__ghost { color: #141414; border-color: #141414; }
+.hero-cream__ghost:hover { color: #141414; background: rgba(20, 20, 20, 0.06); }
+
+/* Headline entrance: each line slides up through its own mask, once per page load. */
+.hl-mask { display: inline-block; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.hl-pre .hl-mask, .hl-in .hl-mask { overflow: hidden; }
+.hl-word { display: inline-block; }
+.hl-pre .hl-word { transform: translateY(105%); }
+.hl-in .hl-word { animation: hlUp 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes hlUp { from { transform: translateY(105%); } to { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-in .hl-word { animation: none; }
+  .hl-pre .hl-word { transform: none; }
+}
+
+/* Home hero: curved arc of venue photo cards (src/VenueArc.jsx). Sizes come from --W / --H on .venue-arc. */
+.venue-arc__box {
+  position: relative;
+  overflow: hidden; /* off-screen cards must never widen the page */
+  perspective: 1400px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.venue-arc__box:focus-visible { box-shadow: inset 0 0 0 2px #7a5a00; border-radius: 12px; }
+.venue-arc__stage {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--H) / 2 + 18px);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.venue-arc__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: var(--W);
+  height: var(--H);
+  padding: 0;
+  border: 1px solid rgba(20, 20, 20, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #d9d3c6;
+  box-shadow: 0 18px 30px -18px rgba(20, 16, 10, 0.45);
+  will-change: transform;
+  contain: layout;
+  cursor: pointer;
+  --o: 0;
+  --shade: 0.45;
+  --slice: 0px;
+}
+/* The photo layer keeps the full card width and stays centred, so a side card shows a centred slice. */
+.venue-arc__content { position: absolute; top: 0; left: 0; width: var(--W); height: 100%; transform: translateX(var(--slice)); }
+.venue-arc__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
+.venue-arc__photo--empty { background: linear-gradient(160deg, #d9d3c6, #bfb6a5); }
+.venue-arc__shade { position: absolute; inset: 0; background: #000; opacity: var(--shade); pointer-events: none; }
+.venue-arc__info {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 44% 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  opacity: var(--o);
+  background: linear-gradient(to top, rgba(18, 15, 12, 0.95), rgba(18, 15, 12, 0.6) 55%, transparent);
+  pointer-events: none;
+}
+.venue-arc__info-name { font-size: 18px; font-weight: 600; line-height: 1.15; color: #fff; }
+.venue-arc__info-place { font-size: 12px; color: rgba(255, 255, 255, 0.85); }
+.venue-arc__info-price { font-size: 12px; font-weight: 600; color: rgb(var(--paxo-gold-rgb)); }
+.venue-arc__spine-name {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  max-height: 62%;
+  transform: translateX(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  opacity: calc(1 - var(--o));
+  pointer-events: none;
+}
+.venue-arc__card:focus-visible { outline: 2px solid #7a5a00; outline-offset: 2px; }
+.venue-arc__floor {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--H) + 18px);
+  width: calc(var(--W) * 1.5);
+  height: 44px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(40, 32, 20, 0.25), transparent);
+  pointer-events: none;
+}
+/* Fallback when frames run long: no shading, no floor shadow. */
+.venue-arc--lite .venue-arc__shade, .venue-arc--lite .venue-arc__floor { display: none; }
+.venue-arc--lite .venue-arc__card { box-shadow: none; }
+
+.venue-arc__caption-row { display: flex; justify-content: center; align-items: flex-start; gap: 12px; padding: 0 24px 4px; }
+/* Phones: keep the caption row out of the floating WhatsApp button's column (48px wide, 20px from the right edge). */
+@media (max-width: 639px) {
+  .venue-arc__caption-row { padding: 0 80px 4px 16px; }
+}
+.venue-arc__caption { flex: 0 1 260px; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.venue-arc__arrow {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 9px; /* centred on the two-line name box (52px) */
+  color: #141414;
+  border: 1px solid #141414;
+  background: transparent;
+}
+.venue-arc__arrow:disabled { opacity: 0.25; }
+.venue-arc__mask { position: relative; display: block; width: 100%; overflow: hidden; }
+.venue-arc__mask > span { display: flex; align-items: center; justify-content: center; height: 100%; }
+.venue-arc__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere; }
+/* The venue name may wrap to two lines; its box always reserves two lines so the layout never jumps. */
+.venue-arc__line0 { height: 2.6em; }
+.venue-arc__line0 .venue-arc__text { -webkit-line-clamp: 2; }
+.venue-arc__line1, .venue-arc__line2 { height: 1.45em; }
+.venue-arc__line0 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: #141414; }
+.venue-arc__line1 { font-size: 13px; line-height: 1.45; color: #6d6a63; }
+.venue-arc__line2 { font-size: 13px; line-height: 1.45; font-weight: 600; color: #7a5a00; }
+.venue-arc__in { animation: arcCapIn 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.venue-arc__out { position: absolute; inset: 0; animation: arcCapOut 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes arcCapIn { from { transform: translateY(calc(var(--dir) * 105%)); } to { transform: translateY(0); } }
+@keyframes arcCapOut { from { transform: translateY(0); } to { transform: translateY(calc(var(--dir) * -105%)); } }
+
+/* Opening a venue: the tapped photo grows from its card to full screen. */
+.arc-open-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  transition: clip-path 550ms cubic-bezier(0.76, 0, 0.18, 1), -webkit-clip-path 550ms cubic-bezier(0.76, 0, 0.18, 1), opacity 250ms ease;
+  pointer-events: none;
+}
+.arc-open-overlay img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .venue-arc__in { animation: none; }
+  .venue-arc__out { display: none; }
+}

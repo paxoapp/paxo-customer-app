@@ -2193,6 +2193,7 @@ function BookingStepper({ stage }) {
 // load failure, take the <img> out of the layout so only its gradient
 // fallback shows — no native broken-image icon or alt text. onLoad clears it
 // again because the hero carousel reuses a single <img> across venues.
+const heroImageOf = (v) => v.venue_images?.[0]?.image_url || v.cover_image_url;
 const hideBrokenImg = (e) => {
   e.currentTarget.style.display = "none";
 };
@@ -2483,7 +2484,7 @@ export default function App() {
   const [addonOfferError, setAddonOfferError] = useState({}); // { [addonRequestId]: message }
   const [bookingsTab, setBookingsTab] = useState("all"); // My requests status filter
 
-  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroIndex, setHeroIndex] = useState(2); // home arc starts on the 3rd venue, so cards show on both sides
   const [selectedCity, setSelectedCity] = useState(null);
   const [priceSort, setPriceSort] = useState(""); // '' | 'asc' | 'desc'
   // Cities customers can actually book in today, vs. ones shown so people
@@ -3171,12 +3172,7 @@ export default function App() {
     if (session) loadProfile(session.token, session.userId);
   }, [session, loadProfile]);
 
-  // Hero carousel: auto-advance through venues every 4 seconds.
-  useEffect(() => {
-    if (venues.length < 2) return;
-    const id = setInterval(() => setHeroIndex((i) => (i + 1) % venues.length), 4000);
-    return () => clearInterval(id);
-  }, [venues.length]);
+  // Hero venue arc: VenueArc auto-advances every 4 seconds (paused while a finger is on it).
 
   async function saveProfile(e) {
     e.preventDefault();
@@ -3728,7 +3724,6 @@ export default function App() {
 
   // "Cream and Gold" home page: only the home route ("browse") is restyled. Every number below comes from the live list.
   const isHome = screen === "browse";
-  const featuredVenue = venues.length ? venues[heroIndex % venues.length] : null;
   const allRatings = venues.flatMap((v) => (v.booking_feedback || []).map((r) => Number(r.rating)).filter((n) => n > 0));
   const avgRating = allRatings.length >= 5 ? (allRatings.reduce((a, b) => a + b, 0) / allRatings.length).toFixed(1) : "";
   const liveCityCount = new Set(venues.map((v) => v.city).filter(Boolean)).size;
@@ -4235,15 +4230,13 @@ export default function App() {
         {screen === "browse" && (
           <div>
             <HomeHero
-              featured={featuredVenue}
-              heroImg={featuredVenue ? featuredVenue.venue_images?.[0]?.image_url || featuredVenue.cover_image_url : ""}
-              heroPrice={featuredVenue && minPackagePrice(featuredVenue, withOffer) != null ? inr(minPackagePrice(featuredVenue, withOffer)) : ""}
-              dots={venues.length}
-              activeDot={venues.length ? heroIndex % venues.length : 0}
-              onOpenFeatured={() => featuredVenue && openVenue(featuredVenue)}
-              onImgError={hideBrokenImg}
-              onImgLoad={restoreImg}
-              onSkip={() => setHeroIndex((i) => i + 1)}
+              venues={venues}
+              active={venues.length ? heroIndex % venues.length : 0}
+              onActiveChange={setHeroIndex}
+              imageOf={heroImageOf}
+              priceOf={(v) => (minPackagePrice(v, withOffer) != null ? inr(minPackagePrice(v, withOffer)) : "")}
+              placeOf={(v) => `${v.area ? `${v.area}, ` : ""}${v.city}`}
+              onOpen={(v) => v && openVenue(v)}
             />
             {venues.length > 0 && (
               <HomeStats
