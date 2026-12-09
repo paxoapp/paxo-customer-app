@@ -24,6 +24,7 @@ import { useOfferFeed, applyOffer, venueBestOffer, isOfferRefusal, OFFER_ENDED_N
 import { OfferTag, OfferNote } from "./offerUi";
 import { THEME_OPTIONS, getThemePref, setThemePref } from "./theme";
 import HomeSeoSection from "./HomeSeoSection";
+import HeaderLogo from "./HeaderLogo";
 import { HomeHero, HomeStats, HowBookingBand, HomeClosing, Eyebrow, scrollToVenues } from "./HomeCream";
 
 // "Find us elsewhere" — understated icon links, not a CTA. Colour is set by
@@ -4093,8 +4094,7 @@ export default function App() {
       <header className="bg-cg-bg/95 backdrop-blur border-b border-cg-line sticky top-0 z-30">
         <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
           <div className="cursor-pointer flex items-center gap-2.5" onClick={() => setScreen("browse")}>
-            <img src="/paxo-icon.png" alt="" className="h-7 w-7 rounded-lg" />
-            <span className="font-cg text-2xl font-semibold tracking-[0.3em] text-cg-ink">PAXO</span>
+            <HeaderLogo play={isHome && screen === "browse"} />
           </div>
           {session ? (
             <nav className="flex items-center gap-4 text-sm relative">
