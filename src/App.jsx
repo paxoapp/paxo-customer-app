@@ -3171,12 +3171,7 @@ export default function App() {
     if (session) loadProfile(session.token, session.userId);
   }, [session, loadProfile]);
 
-  // Hero carousel: auto-advance through venues every 4 seconds.
-  useEffect(() => {
-    if (venues.length < 2) return;
-    const id = setInterval(() => setHeroIndex((i) => (i + 1) % venues.length), 4000);
-    return () => clearInterval(id);
-  }, [venues.length]);
+  // Hero venue: the shelf on the home page moves this (it auto-advances every 4 seconds until first touched).
 
   async function saveProfile(e) {
     e.preventDefault();
@@ -4237,13 +4232,18 @@ export default function App() {
             <HomeHero
               featured={featuredVenue}
               heroImg={featuredVenue ? featuredVenue.venue_images?.[0]?.image_url || featuredVenue.cover_image_url : ""}
-              heroPrice={featuredVenue && minPackagePrice(featuredVenue, withOffer) != null ? inr(minPackagePrice(featuredVenue, withOffer)) : ""}
               dots={venues.length}
-              activeDot={venues.length ? heroIndex % venues.length : 0}
-              onOpenFeatured={() => featuredVenue && openVenue(featuredVenue)}
+              shelf={{
+                venues,
+                active: venues.length ? heroIndex % venues.length : 0,
+                onActiveChange: setHeroIndex,
+                onOpen: openVenue,
+                imageOf: (v) => v.venue_images?.[0]?.image_url || v.cover_image_url,
+                priceOf: (v) => (minPackagePrice(v, withOffer) != null ? inr(minPackagePrice(v, withOffer)) : ""),
+                placeOf: (v) => `${v.area ? `${v.area}, ` : ""}${v.city}`,
+              }}
               onImgError={hideBrokenImg}
               onImgLoad={restoreImg}
-              onSkip={() => setHeroIndex((i) => i + 1)}
             />
             {venues.length > 0 && (
               <HomeStats

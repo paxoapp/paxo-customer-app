@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { whatsappLink } from "./whatsapp";
+import VenueShelf from "./VenueShelf";
 
 // "Cream and Gold" pieces for the home page only (route "/", screen "browse"). Presentational: App.jsx passes in data it
 // already has (the live venue list, the featured venue, the lowest price). Nothing here is hard-coded data.
@@ -24,7 +25,7 @@ export function scrollToVenues() {
 }
 
 // Dark photographic hero. The header (absolute, transparent) sits over its top edge.
-export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpenFeatured, onImgError, onImgLoad, onSkip }) {
+export function HomeHero({ featured, heroImg, dots, shelf, onImgError, onImgLoad, onSkip }) {
   // The photo must never be shown bigger than its real size (it would look soft): a photo narrower than the card is
   // skipped in the carousel (that venue stays in the list below). If every photo is small, show them anyway.
   const skips = useRef(0);
@@ -80,22 +81,10 @@ export function HomeHero({ featured, heroImg, heroPrice, dots, activeDot, onOpen
             Chat on WhatsApp
           </a>
         </div>
-        {featured && (
-          <div className="mt-6 sm:mt-10 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <button type="button" onClick={onOpenFeatured} style={SHADOW} className="text-left text-white hover:text-white">
-              <span className="uppercase tracking-[0.2em] text-[12px] font-medium text-paxo-gold block mb-0.5">Featured</span>
-              <span className="font-cg text-lg sm:text-xl font-semibold">{featured.name}</span>
-              <span className="text-white/90 text-sm sm:text-[15px]">
-                {" "}
-                · {featured.area ? `${featured.area}, ` : ""}
-                {featured.city}
-                {heroPrice ? ` · from ${heroPrice} / head` : ""}
-              </span>
-            </button>
-            <div className="flex gap-1.5 shrink-0" aria-hidden="true">
-              {Array.from({ length: dots }).map((_, i) => (
-                <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === activeDot ? "bg-paxo-gold" : "bg-white/30"}`} />
-              ))}
+        {featured && shelf && (
+          <div className="mt-6 sm:mt-10 -mx-5 sm:-mx-12">
+            <div className="px-3 sm:px-8">
+              <VenueShelf {...shelf} />
             </div>
           </div>
         )}
