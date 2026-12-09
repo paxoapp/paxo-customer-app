@@ -23,6 +23,65 @@
         apply(pref());
       })();
     </script>
+    <style>
+      /* PAXO logo splash: home route "/" only, once per browser session (see the script below). Always dark. */
+      @property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+      #paxo-splash { display: none; }
+      .ps-on #paxo-splash { display: flex; position: fixed; inset: 0; z-index: 2147483000; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(closest-side at 50% 42%, rgba(222,160,34,.18), rgba(222,160,34,0) 100%) 50% 42% / 120vmin 120vmin no-repeat, #0C0A09;
+        color: #F0EADE; touch-action: none; overscroll-behavior: contain; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        animation: psOut .6s cubic-bezier(.76,0,.18,1) 2.5s forwards; }
+      .ps-skip #paxo-splash { animation: psSkip .3s cubic-bezier(.76,0,.18,1) forwards; }
+      @media (pointer: coarse) { .ps-lock, .ps-lock body { overflow: hidden; } }
+      .ps-float { animation: psBob 3s ease-in-out infinite; }
+      .ps-mark { height: 150px; -webkit-mask-image: linear-gradient(to top, #000 var(--p), transparent calc(var(--p) + 14%)); mask-image: linear-gradient(to top, #000 var(--p), transparent calc(var(--p) + 14%));
+        animation: psFill 1.15s cubic-bezier(.2,.8,.2,1) .15s both; }
+      .ps-noprop .ps-mark { -webkit-mask-image: none; mask-image: none; animation-name: psClip; }
+      .ps-mark svg { height: 100%; width: auto; display: block; overflow: visible; }
+      .ps-rise { animation: psRise 1.15s cubic-bezier(.2,.8,.2,1) .15s both; }
+      .ps-wob { animation: psWob .9s linear infinite; }
+      .ps-shine { animation: psShine .8s ease-in-out 1.5s both; }
+      .ps-word { margin-top: 26px; padding-left: .3em; font: 600 30px/1.1 "Playfair Display", Georgia, serif; letter-spacing: .3em; white-space: nowrap; }
+      .ps-word span, .ps-tag { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+      .ps-word i { display: inline-block; font-style: normal; background: linear-gradient(180deg, #F8D050, #CC921A); -webkit-background-clip: text; background-clip: text; color: transparent;
+        animation: psUp .6s cubic-bezier(.2,.8,.2,1) both; }
+      .ps-rule { width: 90px; height: 1px; margin: 14px 0 12px; background: linear-gradient(90deg, #CC921A, #F8D050, #CC921A); transform-origin: center; animation: psDraw .4s cubic-bezier(.2,.8,.2,1) 1.5s both; }
+      .ps-tag b { display: block; font: 500 12px/1.5 Inter, system-ui, sans-serif; letter-spacing: .24em; color: #F0EADE; animation: psUp .5s cubic-bezier(.2,.8,.2,1) 1.7s both; }
+      .ps-skipl { position: absolute; bottom: calc(20px + env(safe-area-inset-bottom)); font: 500 12px Inter, system-ui, sans-serif; letter-spacing: .12em; color: #F0EADE; opacity: .6; }
+      @media (min-width: 640px) { .ps-mark { height: clamp(130px, 22vh, 220px); } .ps-word { font-size: 36px; } }
+      @keyframes psOut { to { transform: translateY(-100%); visibility: hidden; } }
+      @keyframes psSkip { to { transform: translateY(-100%); visibility: hidden; } }
+      @keyframes psHide { to { visibility: hidden; } }
+      @keyframes psFill { from { --p: 0%; } to { --p: 120%; } }
+      @keyframes psClip { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+      @keyframes psRise { from { transform: translateY(814px); } to { transform: translateY(-30px); } }
+      @keyframes psWob { to { transform: translateX(-72px); } }
+      @keyframes psShine { from { transform: translateX(-300px); } to { transform: translateX(760px); } }
+      @keyframes psBob { 50% { transform: translateY(-6px); } }
+      @keyframes psUp { from { transform: translateY(105%); } to { transform: translateY(0); } }
+      @keyframes psDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) {
+        #paxo-splash *, .ps-on #paxo-splash { animation: none !important; }
+        .ps-on #paxo-splash { animation: psHide 0s .7s forwards !important; }
+        .ps-mark { -webkit-mask-image: none; mask-image: none; }
+        .ps-liq, .ps-shine { display: none; }
+      }
+    </style>
+    <script>
+      /* Decide before first paint whether the splash shows: home "/" only, once per session, never for crawlers or tools. */
+      (function () {
+        var d = document.documentElement, on = false;
+        try {
+          on = location.pathname === "/" && !location.hash && !/bot|crawl|spider|slurp|lighthouse|pagespeed|headless/i.test(navigator.userAgent) && !sessionStorage.getItem("paxo_splash");
+          if (on) sessionStorage.setItem("paxo_splash", "1");
+        } catch (e) { on = false; }
+        if (!on) return;
+        d.className += " ps-on ps-lock";
+        if (!(window.CSS && CSS.registerProperty)) d.className += " ps-noprop";
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute("content", "#0C0A09");
+      })();
+    </script>
     <!--home-seo:start-->
     <script>
       /* Crawlable home block lives in #root for non-JS crawlers. Every app route serves this same file, so remove it the moment it is parsed on any path other than "/". */
@@ -109,6 +168,38 @@
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   </head>
   <body>
+    <div id="paxo-splash" aria-hidden="true">
+      <div class="ps-float"><div class="ps-mark"><svg viewBox="236 160 580 703" role="img" aria-label="PAXO"><defs><linearGradient id="psg" gradientUnits="userSpaceOnUse" x1="236" y1="160" x2="816" y2="863"><stop offset="0" stop-color="#F8D050"/><stop offset="1" stop-color="#CC921A"/></linearGradient><linearGradient id="psl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2C2" stop-opacity=".95"/><stop offset=".35" stop-color="#FFD96B" stop-opacity=".5"/><stop offset="1" stop-color="#F8D050" stop-opacity="0"/></linearGradient><linearGradient id="pss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF8E0" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><g id="psh"><path d="M265 836V193H592A188 188 0 0 1 592 569H515" fill="none" stroke-width="36" stroke-linejoin="miter"/><polygon points="246,853 495,698 466,683 284,795" stroke="none"/><polygon points="246,820 246,853 284,795 284,780" stroke="none"/><rect x="466" y="425" width="29" height="273" stroke="none"/><path d="M372 300H606L481 432Z" fill="none" stroke-width="14" stroke-linejoin="miter"/></g><mask id="psk" maskUnits="userSpaceOnUse" x="200" y="120" width="660" height="780"><g fill="#fff" stroke="#fff"><use href="#psh"/></g></mask></defs><g fill="url(#psg)" stroke="url(#psg)"><use href="#psh"/></g><g mask="url(#psk)"><g class="ps-liq"><g class="ps-rise"><g class="ps-wob"><path d="M100 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 V150 H100Z" fill="url(#psl)"/><path d="M100 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0 q18 -9 36 0 q18 9 36 0" fill="none" stroke="#FFF8E1" stroke-width="5" stroke-opacity=".9"/></g></g></g><g class="ps-shine"><rect x="236" y="100" width="150" height="830" fill="url(#pss)" transform="skewX(-20)"/></g></g></svg></div></div>
+      <div class="ps-word"><span><i style="animation-delay:1s">P</i></span><span><i style="animation-delay:1.09s">A</i></span><span><i style="animation-delay:1.18s">X</i></span><span><i style="animation-delay:1.27s">O</i></span></div>
+      <div class="ps-rule"></div>
+      <div class="ps-tag"><b>UNLIMITED FOOD &amp; DRINKS · DELHI NCR</b></div>
+      <div class="ps-skipl">Skip</div>
+    </div>
+    <script>
+      /* Splash exit: the CSS timeline slides it away at 2.5s on its own; this removes it, releases the scroll lock, and
+         lets a tap, click or Escape skip it. Hard stop at 3.2s whatever happens. */
+      (function () {
+        var d = document.documentElement, s = document.getElementById("paxo-splash");
+        if (!s || !/\bps-on\b/.test(d.className)) { if (s) s.parentNode.removeChild(s); return; }
+        var done = false, rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function stop(e) { e.preventDefault(); }
+        function keys(e) { if (e.key === "Escape") skip(); else if (/^( |PageDown|PageUp|ArrowDown|ArrowUp|Home|End)$/.test(e.key)) e.preventDefault(); }
+        function end() {
+          if (done) return; done = true;
+          d.className = d.className.replace(/ ?ps-(on|lock|skip|noprop)\b/g, "");
+          removeEventListener("wheel", stop); removeEventListener("keydown", keys);
+          if (s.parentNode) s.parentNode.removeChild(s);
+          try { window.__paxoTheme.apply(window.__paxoTheme.pref()); } catch (e) {}
+        }
+        function skip() { if (done || /ps-skip/.test(d.className)) return; if (rm) return end(); d.className += " ps-skip"; setTimeout(end, 320); }
+        try {
+          addEventListener("wheel", stop, { passive: false }); addEventListener("keydown", keys);
+          s.addEventListener("pointerdown", skip);
+          s.addEventListener("animationend", function (e) { if (e.target === s) end(); });
+        } catch (e) { end(); }
+        setTimeout(end, 3200);
+      })();
+    </script>
     <div id="root"><!--home-seo:start--><div id="home-seo" style="min-height:100vh;background:#0b0708;color:#f5efe9;font-family:Inter,system-ui,sans-serif;padding:32px 20px"><div style="max-width:680px;margin:0 auto"><p style="font-weight:700;font-size:24px;margin:0 0 24px">PAXO</p><h1 style="font-size:32px;margin:0 0 12px">Unlimited food and drinks party packages in Delhi NCR</h1><p style="line-height:1.6;color:#c9bdb4">Book unlimited food and drinks party packages at restaurants, bars and clubs in Delhi, Gurugram and Noida. Compare packages, see price per person and send one booking request.</p><p style="font-size:13px;line-height:2"><a href="/venues/" style="color:#f5a524;margin-right:14px">All venues</a><a href="/unlimited-food-and-drinks-packages-delhi/" style="color:#f5a524;margin-right:14px">Party places in Delhi</a><a href="/unlimited-food-and-drinks-packages-gurgaon/" style="color:#f5a524;margin-right:14px">Party places in Gurgaon</a><a href="/unlimited-food-and-drinks-packages-noida/" style="color:#f5a524;margin-right:14px">Party places in Noida</a><a href="/unlimited-drinks-packages-delhi-ncr/" style="color:#f5a524;margin-right:14px">Unlimited drinks packages</a><a href="/premium-liquor-packages-delhi-ncr/" style="color:#f5a524;margin-right:14px">Premium liquor packages</a><a href="/non-alcoholic-party-packages-delhi-ncr/" style="color:#f5a524;margin-right:14px">Non-alcoholic party packages</a><a href="/birthday-party-packages-delhi-ncr/" style="color:#f5a524;margin-right:14px">Birthday party places</a><a href="/office-party-packages-delhi-ncr/" style="color:#f5a524;margin-right:14px">Corporate party venues</a></p><!--home-seo-content--></div></div><!--home-seo:end--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
