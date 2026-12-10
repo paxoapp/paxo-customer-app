@@ -4094,7 +4094,7 @@ export default function App() {
       <header className="bg-cg-bg/95 backdrop-blur border-b border-cg-line sticky top-0 z-30">
         <div className={`${isHome ? "max-w-5xl" : "max-w-4xl"} mx-auto px-5 py-4 flex items-center justify-between`}>
           <div className="cursor-pointer flex items-center gap-2.5" onClick={() => setScreen("browse")}>
-            <HeaderLogo play={isHome && screen === "browse"} />
+            <HeaderLogo />
           </div>
           {session ? (
             <nav className="flex items-center gap-4 text-sm relative">

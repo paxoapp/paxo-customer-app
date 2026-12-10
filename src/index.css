@@ -711,19 +711,7 @@ html[data-theme="light"] body {
   .venue-arc__out { display: none; }
 }
 
-/* Header logo pill animation (src/HeaderLogo.jsx). At rest only the word shows; the pill is hidden. */
-.hlogo-word { position: relative; display: inline-block; white-space: nowrap; }
-.hlogo-half { display: inline-block; will-change: transform; }
-.hlogo-pill {
-  display: none;
-  position: absolute;
-  top: 50%;
-  width: 0;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #0c0a09;
-  box-shadow: inset 0 0 0 1px rgba(204, 146, 26, 0.55);
-  pointer-events: none;
-}
-.hlogo-line { position: absolute; inset: 0; background: #cc921a; }
-.hlogo-mark { position: absolute; left: 50%; top: 50%; height: 76%; width: auto; transform: translate(-50%, -50%); }
+/* Header logo jump-in (src/HeaderLogo.jsx): letters land on their baseline, so they squash from the bottom. */
+.hlogo-word { display: inline-block; white-space: nowrap; }
+.hlogo-letter { display: inline-block; transform-origin: 50% 100%; }
+.hlogo-icon { transform-origin: 50% 100%; }
