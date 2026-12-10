@@ -25,6 +25,7 @@ import { OfferTag, OfferNote } from "./offerUi";
 import { THEME_OPTIONS, getThemePref, setThemePref } from "./theme";
 import HomeSeoSection from "./HomeSeoSection";
 import HeaderLogo from "./HeaderLogo";
+import { openVenueWithMotion } from "./openVenueWithMotion";
 import { HomeHero, HomeStats, HowBookingBand, HomeClosing, Eyebrow, scrollToVenues } from "./HomeCream";
 
 // "Find us elsewhere" — understated icon links, not a CTA. Colour is set by
@@ -633,7 +634,7 @@ function VenueQuiz({ venues, bookingTypes, cities, onClose, onViewVenue }) {
                 <button
                   key={venue.id}
                   type="button"
-                  onClick={() => onViewVenue(venue)}
+                  onClick={(e) => onViewVenue(venue, e.currentTarget)}
                   className="text-left rounded-2xl border border-white/10 bg-white/5 hover:border-amber/50 transition-colors p-4"
                 >
                   <p className="font-display font-semibold text-ink">{venue.name}</p>
@@ -4347,7 +4348,7 @@ export default function App() {
                   <div
                     key={v.id}
                     className="cg-card group flex flex-col rounded-2xl overflow-hidden bg-cg-card border border-cg-line cursor-pointer hover:border-cg-gold shadow-[0_14px_30px_-22px_rgba(27,23,19,0.5)]"
-                    onClick={() => openVenue(v)}
+                    onClick={(e) => openVenueWithMotion(e.currentTarget, v, openVenue, { photo: v.venue_images?.[0]?.image_url || v.cover_image_url })}
                   >
                     <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-[#1b1713]">
                       <img
@@ -4443,7 +4444,8 @@ export default function App() {
                         className="mt-auto pt-0 w-full"
                         onClick={(e) => {
                           e.stopPropagation();
-                          openVenue(v);
+                          // Grow from the whole card (also for Enter/Space on this button).
+                          openVenueWithMotion(e.currentTarget.closest(".cg-card"), v, openVenue, { photo: v.venue_images?.[0]?.image_url || v.cover_image_url });
                         }}
                       >
                         <span className="mt-4 block w-full bg-cg-gold text-cg-ink text-sm font-semibold py-2.5 rounded-full paxo-gold-btn motion-press">
@@ -6170,10 +6172,12 @@ export default function App() {
           bookingTypes={bookingTypes}
           cities={LAUNCHED_CITIES}
           onClose={() => setQuizOpen(false)}
-          onViewVenue={(v) => {
-            setQuizOpen(false);
-            openVenue(v);
-          }}
+          onViewVenue={(v, row) =>
+            openVenueWithMotion(row, v, (venue) => {
+              setQuizOpen(false);
+              openVenue(venue);
+            })
+          }
         />
       )}
 
