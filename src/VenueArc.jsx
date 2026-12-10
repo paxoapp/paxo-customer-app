@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { openVenueWithMotion } from "./openVenueWithMotion";
 
 // Home hero "curved archive": the live venues stand on a shallow arc that recedes into depth. The centre card is the
 // largest and faces us; side cards are narrower slices of the same photo, smaller, darker and lower (a bowl).
@@ -19,42 +20,6 @@ const TAP_SLOP = 8;
 
 function cardWidth() {
   return Math.min(window.innerWidth * 0.48, 250);
-}
-
-// Opening transition: a fixed overlay holding a clone of the tapped photo grows from the card's box to full screen.
-function openWithOverlay(rect, src, onOpen) {
-  if (reduceMotion() || !src || !rect) {
-    onOpen();
-    return;
-  }
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const ov = document.createElement("div");
-  ov.className = "arc-open-overlay";
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = "";
-  ov.appendChild(img);
-  const from = `inset(${Math.max(0, rect.top)}px ${Math.max(0, vw - rect.right)}px ${Math.max(0, vh - rect.bottom)}px ${Math.max(0, rect.left)}px round 8px)`;
-  ov.style.clipPath = from;
-  ov.style.webkitClipPath = from;
-  document.body.appendChild(ov);
-  void ov.offsetWidth; // commit the starting clip before transitioning
-  requestAnimationFrame(() => {
-    ov.style.clipPath = "inset(0px 0px 0px 0px round 0px)";
-    ov.style.webkitClipPath = "inset(0px 0px 0px 0px round 0px)";
-  });
-  setTimeout(() => {
-    onOpen();
-    // Wait until the venue page has rendered and painted, then fade the overlay away and remove it.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        setTimeout(() => {
-          ov.style.opacity = "0";
-          setTimeout(() => ov.remove(), 260);
-        }, 200)
-      )
-    );
-  }, 400);
 }
 
 export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, onActiveChange, onOpen }) {
@@ -222,12 +187,10 @@ export default function VenueArc({ venues, imageOf, priceOf, placeOf, active, on
     resumeAt.current = Date.now() + RESUME_MS;
   };
 
+  // Opening uses the app-wide shared effect (src/openVenueWithMotion.js), the same as every other venue card.
   const openCard = (i) => {
     const v = venues[i];
-    if (!v) return;
-    const el = cardRefs.current[i];
-    const rect = el ? el.getBoundingClientRect() : null;
-    openWithOverlay(rect, imageOf(v), () => onOpen(v));
+    if (v) openVenueWithMotion(cardRefs.current[i], v, onOpen, { photo: imageOf(v), radius: 8 });
   };
 
   // Which visible card is under a screen point? Top-most (nearest) first, from each card's on-screen box.

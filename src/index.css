@@ -696,15 +696,9 @@ html[data-theme="light"] body {
 @keyframes arcCapIn { from { transform: translateY(calc(var(--dir) * 105%)); } to { transform: translateY(0); } }
 @keyframes arcCapOut { from { transform: translateY(0); } to { transform: translateY(calc(var(--dir) * -105%)); } }
 
-/* Opening a venue: the tapped photo grows from its card to full screen. */
-.arc-open-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  transition: clip-path 550ms cubic-bezier(0.76, 0, 0.18, 1), -webkit-clip-path 550ms cubic-bezier(0.76, 0, 0.18, 1), opacity 250ms ease;
-  pointer-events: none;
-}
-.arc-open-overlay img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Opening a venue from any card (src/openVenueWithMotion.js): the tapped photo grows from its card to full screen. */
+.venue-open-overlay { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; will-change: clip-path; }
+.venue-open-overlay img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   .venue-arc__in { animation: none; }
