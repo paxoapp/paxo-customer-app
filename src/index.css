@@ -710,3 +710,8 @@ html[data-theme="light"] body {
   .venue-arc__in { animation: none; }
   .venue-arc__out { display: none; }
 }
+
+/* Header logo jump-in (src/HeaderLogo.jsx): letters land on their baseline, so they squash from the bottom. */
+.hlogo-word { display: inline-block; white-space: nowrap; }
+.hlogo-letter { display: inline-block; transform-origin: 50% 100%; }
+.hlogo-icon { transform-origin: 50% 100%; }
