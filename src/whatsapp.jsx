@@ -31,6 +31,7 @@ export function NegotiateButton({ venue, pkg, guests, date, className = "" }) {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="negotiate-price"
+      data-ga-location="negotiate_price"
       className={`inline-block text-center border border-paxo-maroon text-paxo-maroon font-medium hover:bg-paxo-maroon/10 text-sm px-4 py-2 rounded-xl transition ${className}`}
     >
       Negotiate price
@@ -76,6 +77,7 @@ export function WhatsAppFloat({ message, pageType, aboveFind, hasTabBar, hideOnP
       rel="noopener noreferrer"
       aria-label="Chat with PAXO on WhatsApp"
       data-testid="whatsapp-float"
+      data-ga-location="floating"
       data-page-type={pageType}
       className={`fixed z-30 right-5 ${pos} h-12 min-w-[3rem] sm:pl-4 sm:pr-5 justify-center rounded-full bg-[#107C41] text-white shadow-hero ring-1 ring-white/20 ${hideOnPhone ? "hidden sm:flex" : "flex"} items-center gap-2 text-sm font-semibold hover:brightness-110 transition`}
     >
@@ -93,6 +95,7 @@ export function WhatsAppRow({ className = "" }) {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="whatsapp-row"
+      data-ga-location="profile"
       className={`flex items-center gap-3 bg-surface border border-white/10 rounded-2xl p-4 shadow-card text-sm text-ink hover:border-[#25D366]/60 transition-colors ${className}`}
     >
       <span className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
@@ -110,6 +113,7 @@ export function WhatsAppFooterLink() {
       target="_blank"
       rel="noopener noreferrer"
       data-testid="whatsapp-footer"
+      data-ga-location="footer"
       className="inline-flex items-center gap-1.5 text-xs text-haze/85 hover:text-[#25D366] transition-colors"
     >
       <WhatsAppIcon className="w-4 h-4" />

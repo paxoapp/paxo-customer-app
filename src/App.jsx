@@ -17,6 +17,7 @@ import { ABOUT_TITLE, ABOUT_PAGE_TITLE, ABOUT_DESCRIPTION, ABOUT_LEAD, ABOUT_PAR
 import { LEGAL_PAGES, REFUND_TIMELINE } from "./legalCopy.js";
 import { LegalPage, LegalLinks } from "./legalPages.jsx";
 import { SOCIAL_LINKS, FOOTER_GROUPS } from "./siteFooter.js";
+import { venueSlug } from "./ga4.js";
 import { whatsappContext, WhatsAppFloat, WhatsAppRow, WhatsAppFooterLink, NegotiateButton } from "./whatsapp";
 import { normalizeIndianMobile, MOBILE_ERROR } from "./phone.js";
 import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCashfree } from "./parties";
@@ -2424,6 +2425,20 @@ export default function App() {
   const [venuesError, setVenuesError] = useState("");
   const [venuesLoaded, setVenuesLoaded] = useState(false); // true only after a load that succeeded
   const [selectedVenue, setSelectedVenue] = useState(null);
+  // Google Analytics 4 (src/ga4.js; the snippet is in index.html). The first page_view is sent by the snippet itself; after that, one
+  // page_view per screen change (the app is a single page). Only the screen name goes with it: no venue, booking or user details.
+  const gaFirstScreen = useRef(true);
+  useEffect(() => {
+    if (gaFirstScreen.current) {
+      gaFirstScreen.current = false;
+      return;
+    }
+    if (typeof window.paxoGaPageView === "function") window.paxoGaPageView(screen);
+  }, [screen]);
+  // which venue the WhatsApp buttons are about, for the whatsapp_click event's venue_slug (empty on every other screen)
+  useEffect(() => {
+    if (window.paxoGa) window.paxoGa.venue_slug = (screen === "venue" || screen === "request") && selectedVenue ? venueSlug(selectedVenue) : "";
+  }, [screen, selectedVenue]);
   // Which of the venue's photos the detail-page hero is showing. Reset to the
   // cover photo whenever a different venue is opened.
   const [venuePhotoIndex, setVenuePhotoIndex] = useState(0);
