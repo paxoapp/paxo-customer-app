@@ -65,6 +65,7 @@ export function ga4HeadHtml(ctx = {}, id = GA_ID) {
     if (a.closest("article")) return "package";
     if (a.closest(".vc")) return "venue_card";
     if (a.closest(".cta")) return "hero";
+    if (cleanPath().indexOf("/contact") === 0) return "contact_page";
     var s = section(a);
     if (s.indexOf("how to book") === 0 || s.indexOf("how booking works") === 0) return "how_to_book";
     return "content";
