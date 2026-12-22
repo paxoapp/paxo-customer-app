@@ -379,6 +379,20 @@ const VENUE_SEO = {
       ["How many guests can Roohani By Noiz host?", "Every package needs at least 20 guests, and the venue can host up to 200 guests."],
     ],
   },
+  "cafe-mrp-delhi": {
+    title: "Cafe MRP, Connaught Place, Delhi – Unlimited Food & Drinks",
+    desc: (from) => `Cafe MRP in Connaught Place, Delhi: 3 unlimited food & drinks packages from ${from} per person, GST included, for groups of 20 to 100. Book on PAXO.`,
+    about: [
+      "Cafe MRP is a first-floor cafe on Radial Road 5 in Connaught Place, New Delhi, opposite Odeon Cinema. It hosts group parties of 20 to 100 guests, with food and drinks packages booked through PAXO at one price per person.",
+      "There are three packages, all for 3 hours with GST included. Jambo (₹1,250) is food with soft drinks, juices and mocktails. Silver (₹1,700) and Gold (₹1,900) add alcohol. A dessert of brownie and ice cream comes with each, and the DJ is included for evening parties starting at 7 PM.",
+    ],
+    faq: [
+      ["What are the Cafe MRP packages and prices?", "Jambo is ₹1,250, Silver ₹1,700 and Gold ₹1,900 per person, GST included. Jambo has no alcohol."],
+      ["Is a DJ included?", "Yes, for evening parties starting at 7 PM or later. For parties before 7 PM, a DJ is available on request for an extra ₹3,000."],
+      ["How many guests do I need, and who can drink?", "The minimum is 20 guests and the venue holds up to 100. Alcohol is served only to guests aged 25 and above, and ID may be asked."],
+      ["How do I book and pay?", "Book on PAXO. For events more than 72 hours away, a refundable 20% deposit confirms the booking. For events within 72 hours it is 50%. You pay the balance at the venue."],
+    ],
+  },
 };
 
 function venuePage(v, slug) {
