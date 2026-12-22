@@ -390,7 +390,7 @@ const VENUE_SEO = {
       ["What are the Cafe MRP packages and prices?", "Jambo is ₹1,250, Silver ₹1,700 and Gold ₹1,900 per person, GST included. Jambo has no alcohol."],
       ["Is a DJ included?", "Yes, for evening parties starting at 7 PM or later. For parties before 7 PM, a DJ is available on request for an extra ₹3,000."],
       ["How many guests do I need, and who can drink?", "The minimum is 20 guests and the venue holds up to 100. Alcohol is served only to guests aged 25 and above, and ID may be asked."],
-      ["How do I book and pay?", "Book on PAXO. For events more than 72 hours away, a refundable 20% deposit confirms the booking. For events within 72 hours it is 50%. You pay the balance at the venue."],
+      ["How do I book and pay?", "Book on PAXO. For events more than 72 hours away, a refundable 20% deposit confirms the booking. For events within 72 hours it is 50% and non-refundable. You pay the balance at the venue."],
     ],
   },
 };
