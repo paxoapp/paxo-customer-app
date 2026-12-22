@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync
 import { LANDING_LINKS } from "../src/seoLinks.js";
 import { staticFooterHtml } from "../src/siteFooter.js";
 import { AREA_LINKS } from "../src/areaLinks.js";
+import { ga4HeadHtml } from "../src/ga4.js";
 
 const SITE = "https://www.mypaxo.in";
 const WHATSAPP_NUMBER = "919625261665";
@@ -175,7 +176,7 @@ table.pk td.pr s{color:var(--muted);font-weight:400;font-size:12px;display:block
 @media (max-width:520px){h1{font-size:26px}dl.facts{grid-template-columns:1fr}dl.facts dt{margin-top:6px}}
 `.trim();
 
-const head = ({ title, desc, path, image, jsonld }) => `<!doctype html>
+const head = ({ title, desc, path, image, jsonld, ga }) => `<!doctype html>
 <html lang="en-IN">
 <head>
 <meta charset="UTF-8" />
@@ -200,6 +201,7 @@ const head = ({ title, desc, path, image, jsonld }) => `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+${ga4HeadHtml(ga)}
 <style>${CSS}</style>
 ${[].concat(jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
@@ -449,6 +451,7 @@ function venuePage(v, slug) {
     desc: seo ? seo.desc(inr(from)) : desc,
     path,
     image: ogImage(v),
+    ga: { venue_slug: slug },
     jsonld: seo
       ? [
           jsonld,
@@ -1068,7 +1071,7 @@ function buildAreaPage(def, entries) {
         itemListElement: vs.map((e, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/venues/${e.slug}/`, name: e.v.name })),
       },
     ];
-    let html = head({ title, desc, path: def.path, jsonld }).replace("</style>", `\n${AREA_CSS}</style>`);
+    let html = head({ title, desc, path: def.path, jsonld, ga: { area: slugify(def.areaLabel) } }).replace("</style>", `\n${AREA_CSS}</style>`);
     html += `<main>
 <nav class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › <a href="${def.cityLanding}">${esc(def.cityName)}</a> › ${esc(def.areaLabel)}</nav>
 <h1>${esc(def.h1)}</h1>

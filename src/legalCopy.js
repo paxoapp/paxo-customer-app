@@ -57,7 +57,7 @@ export const LEGAL_PAGES = {
           ["How long we keep it.", "For as long as your account is active and as long as the law requires for payment and tax records."],
           ["Security.", "We use access controls and encrypted connections. No online system is completely secure, so we cannot promise absolute security."],
           ["Your choices.", "You can ask us to see, correct or delete your information, or to close your account, by writing to support@mypaxo.in. Some records must be kept for legal reasons."],
-          ["Cookies.", "We use cookies and similar tools to keep you signed in and to understand how the app is used. You can limit them in your browser settings."],
+          ["Cookies.", "We use cookies and similar tools to keep you signed in and to understand how the app is used. You can limit them in your browser settings. We use Google Analytics to understand how our website is used, including which pages are visited and when the WhatsApp button is tapped. It sets cookies on your device and receives your page address, approximate location and device information, but never your name, phone number, email or booking details."],
           ["Children.", "PAXO is for adults. We do not knowingly collect information from children."],
           ["Changes.", "We may update this policy and will show the new date at the top of this page."],
           ["Contact.", "Privacy questions: support@mypaxo.in, WhatsApp +91 96252 61665. Grievance Officer: Sushil Kumar, Proprietor, support@mypaxo.in, WhatsApp +91 96252 61665. We reply within 7 working days."],

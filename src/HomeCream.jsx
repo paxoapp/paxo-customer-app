@@ -85,6 +85,7 @@ export function HomeHero({ venues = [], active = 0, onActiveChange, imageOf, pri
           </button>
           <a
             href={whatsappLink()}
+            data-ga-location="hero"
             target="_blank"
             rel="noopener noreferrer"
             className="hero-cream__ghost inline-flex items-center justify-center whitespace-nowrap border text-[13px] sm:text-sm font-semibold px-4 sm:px-6 py-2.5 sm:py-3 rounded-full motion-ease"
@@ -163,7 +164,7 @@ export function HomeClosing() {
         <p className="text-[16px] leading-relaxed text-cg-muted mb-8">
           We help you choose the venue, the date and the group size over call or WhatsApp.
         </p>
-        <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className={GOLD_BTN}>
+        <a href={whatsappLink()} data-ga-location="home_contact" target="_blank" rel="noopener noreferrer" className={GOLD_BTN}>
           Chat with us on WhatsApp
         </a>
       </div>
