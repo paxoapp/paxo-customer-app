@@ -302,100 +302,106 @@ ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ""}
   return h;
 }
 
+const numWord = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
+const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 // Extra, venue-specific words for a few venues (two of them share a building, so their pages are not near-duplicates).
 // Only these slugs are affected; every other venue page is generated exactly as before.
+// Prices, package counts, group sizes and capacities in this text are NOT typed here: title, desc, about and faq are
+// functions that get a context (c) built from the live package rows in venuePage(), so a price change in the database shows
+// up after the next deploy. What stays typed is wording about the food and drinks (which spirits each package pours, DJ, hours, rules).
 const VENUE_SEO = {
   "the-sky-high-noida": {
     title: "The Sky High, Sector 98, Noida – Rooftop Party Packages",
-    desc: (from) => `The Sky High in Sector 98, Noida: rooftop dining and nightlife with city views, live music, DJ nights and karaoke. Unlimited food & drinks packages from ${from} per person.`,
-    about: [
+    desc: (from, c) => `The Sky High in Sector 98, Noida: rooftop dining and nightlife with city views, live music, DJ nights and karaoke. Unlimited food & drinks packages from ${from} per person.`,
+    about: (c) => [
       "The Sky High is a rooftop dining and nightlife venue on the 5th floor of Skymark One in Sector 98, Noida. It has panoramic city views, multi-cuisine food, signature cocktails, and spacious indoor and outdoor seating.",
-      "The venue hosts live music, DJ nights and karaoke, so it suits groups who want a lively evening out. It can host up to 220 guests, and each package here needs a minimum of 20 guests.",
+      `The venue hosts live music, DJ nights and karaoke, so it suits groups who want a lively evening out. It can host up to ${c.cap} guests, and ${c.minHere}.`,
     ],
-    faq: [
+    faq: (c) => [
       ["What is The Sky High like?", "It is a rooftop dining and nightlife venue with panoramic city views, indoor and outdoor seating, live music, DJ nights and karaoke."],
-      ["How many guests can The Sky High host?", "Up to 220 guests. Each package needs a minimum of 20 guests."],
+      ["How many guests can The Sky High host?", `Up to ${c.cap} guests. ${c.minSentence}`],
       ["Where is The Sky High?", "On the 5th floor of Skymark One, Sector 98, Noida."],
     ],
     alsoName: "Limitless Luxe",
     alsoSlug: "limitless-luxe-noida",
-    alsoRest: " is on the same floor of the same building. It is a restaurant and bar for up to 350 guests.",
+    alsoRest: (c) => ` is on the same floor of the same building. It is a restaurant and bar for up to ${c.otherCap} guests.`,
   },
   "limitless-luxe-noida": {
-    title: "Limitless Luxe, Sector 98, Noida – Party Packages for up to 350 Guests",
-    desc: (from) => `Limitless Luxe in Sector 98, Noida: a restaurant and bar with signature cocktails and a wide whisky, gin, vodka and wine list, with space for up to 350 guests. Unlimited food & drinks packages from ${from} per person.`,
-    about: [
+    title: (c) => `Limitless Luxe, Sector 98, Noida – Party Packages for up to ${c.cap} Guests`,
+    desc: (from, c) => `Limitless Luxe in Sector 98, Noida: a restaurant and bar with signature cocktails and a wide whisky, gin, vodka and wine list, with space for up to ${c.cap} guests. Unlimited food & drinks packages from ${from} per person.`,
+    about: (c) => [
       "Limitless Luxe is a restaurant and bar on the 5th floor of Skymark One in Sector 98, Noida. It serves signature cocktails and has a wide whisky, gin, vodka and wine list.",
-      "With space for up to 350 guests, it can host large groups, such as a company party or a big celebration. Each package here needs a minimum of 20 guests, and every package lists its liquor brands.",
+      `With space for up to ${c.cap} guests, it can host large groups, such as a company party or a big celebration. ${cap1(c.minHere)}, and every package lists its liquor brands.`,
     ],
-    faq: [
+    faq: (c) => [
       ["What is Limitless Luxe like?", "It is a restaurant and bar with signature cocktails and a wide whisky, gin, vodka and wine list."],
-      ["How many guests can Limitless Luxe host?", "Up to 350 guests. Each package needs a minimum of 20 guests."],
+      ["How many guests can Limitless Luxe host?", `Up to ${c.cap} guests. ${c.minSentence}`],
       ["Where is Limitless Luxe?", "On the 5th floor of Skymark One, Sector 98, Noida."],
     ],
     alsoName: "The Sky High",
     alsoSlug: "the-sky-high-noida",
-    alsoRest: " is on the same floor of the same building. It is a rooftop dining and nightlife venue for up to 220 guests.",
+    alsoRest: (c) => ` is on the same floor of the same building. It is a rooftop dining and nightlife venue for up to ${c.otherCap} guests.`,
   },
   "upgrade-kitchen-and-bar-delhi": {
     title: "Upgrade Kitchen & Bar, New Friends Colony, Delhi – Unlimited Food & Drinks",
-    desc: (from) => `Upgrade Kitchen & Bar in New Friends Colony, Delhi: 4 unlimited food & drinks packages from ${from} per person, DJ included, for groups of 15 to 170. Book on PAXO.`,
-    about: [
+    desc: (from, c) => `Upgrade Kitchen & Bar in New Friends Colony, Delhi: unlimited food & drinks packages from ${from} per person, DJ included, for groups of ${c.groups}. Book on PAXO.`,
+    about: (c) => [
       "Upgrade Kitchen & Bar is a bar and restaurant on the 1st floor of The India Mall in New Friends Colony, Delhi. Groups come for sharing platters, tandoori kebabs, wok favourites and a full bar, with a DJ keeping the energy up.",
-      "It takes parties of 15 up to 170 guests. Choose a Silver food-and-mocktails package or a Gold, Diamond or Platinum package with liquor, and send one booking request on PAXO.",
+      `It takes parties of ${c.minG} up to ${c.cap} guests. Choose a Silver food-and-mocktails package or a Gold, Diamond or Platinum package with liquor, and send one booking request on PAXO.`,
     ],
-    faq: [
-      ["What unlimited packages does Upgrade Kitchen & Bar offer?", "Four: Silver at ₹1,499 per person (food, mocktails and soft beverages, no alcohol), Gold at ₹2,499 (whiskey, vodka, rum and beer), Diamond at ₹3,499 (whiskey, vodka, gin, rum and beer) and Platinum at ₹4,499 (premium whiskey, vodka, rum and beer)."],
-      ["What is the minimum group size?", "Every package needs at least 15 guests. The venue holds up to 170 guests."],
-      ["Is a DJ included?", "Yes, all four packages include a DJ. Liquor is served for 3 hours, and alcohol is served only to guests aged 25 and above."],
+    faq: (c) => [
+      ["What unlimited packages does Upgrade Kitchen & Bar offer?", `${cap1(c.nWord)}: ${c.list({ Silver: "food, mocktails and soft beverages, no alcohol", Gold: "whiskey, vodka, rum and beer", Diamond: "whiskey, vodka, gin, rum and beer", Platinum: "premium whiskey, vodka, rum and beer" })}.`],
+      ["What is the minimum group size?", `${c.minEvery}. The venue holds up to ${c.cap} guests.`],
+      ["Is a DJ included?", `Yes, all ${c.nWord} packages include a DJ. Liquor is served for 3 hours, and alcohol is served only to guests aged 25 and above.`],
       ["What is not included?", "Juices, Red Bull, canned products and bottled water are charged separately."],
     ],
   },
   "moets-since-1965-gurugram": {
     title: "Moets Since 1965, Sector 70, Gurugram – Unlimited Food & Drinks",
-    desc: (from) => `Moets Since 1965 at Elan Epic Mall, Sector 70, Gurugram: 5 unlimited food & drinks packages from ${from} per person, for groups of 20 to 100. Book on PAXO.`,
-    about: [
+    desc: (from, c) => `Moets Since 1965 at Elan Epic Mall, Sector 70, Gurugram: unlimited food & drinks packages from ${from} per person, for groups of ${c.groups}. Book on PAXO.`,
+    about: (c) => [
       "Moets Since 1965 serves gourmet Indian and Chinese cuisine at Elan Epic Mall in Sector 70, Gurugram. Groups come for an unlimited spread of veg and non-veg starters, mains and desserts.",
-      "It takes parties of 20 up to 100 guests. Choose the Kitty Party food package or a Silver, Gold, Platinum or Diamond package with liquor, and send one booking request on PAXO.",
+      `It takes parties of ${c.minG} up to ${c.cap} guests. Choose the Kitty Party food package or a Silver, Gold, Platinum or Diamond package with liquor, and send one booking request on PAXO.`,
     ],
-    faq: [
-      ["What unlimited packages does Moets Since 1965 offer?", "Five: Kitty Party at ₹999 per person (food, soft drinks and juices, no alcohol), Silver at ₹2,199 (whisky, vodka and rum), Gold at ₹2,499 (whisky, beer and vodka), Platinum at ₹2,899 (whisky, beer, vodka and gin) and Diamond at ₹3,899 (whisky, beer, vodka and gin)."],
-      ["What is the minimum group size?", "Every package needs at least 20 guests. The venue holds up to 100 guests."],
+    faq: (c) => [
+      ["What unlimited packages does Moets Since 1965 offer?", `${cap1(c.nWord)}: ${c.list({ "Kitty Party": "food, soft drinks and juices, no alcohol", Silver: "whisky, vodka and rum", Gold: "whisky, beer and vodka", Platinum: "whisky, beer, vodka and gin", Diamond: "whisky, beer, vodka and gin" })}.`],
+      ["What is the minimum group size?", `${c.minEvery}. The venue holds up to ${c.cap} guests.`],
       ["Is a DJ included?", "No, a DJ is not included in any package. Package food and drinks are served for 3 hours, and alcohol is served only to guests aged 25 and above."],
       ["What should I know before booking?", "Menu choices must be made 24 hours before the party. The venue closes at 11:30 PM and guests leave by 11:45 PM. Outside alcohol is not allowed, and canned products are not included."],
     ],
   },
   "roohani-by-noiz-delhi": {
     title: "Roohani By Noiz, Ansal Plaza, Delhi – Unlimited Food & Drinks",
-    desc: (from) => `Roohani By Noiz at Ansal Plaza, Andrews Ganj, Delhi: 3 unlimited food & drinks packages from ${from} per person, all taxes included, for groups of 20 to 200. Book on PAXO.`,
-    about: [
+    desc: (from, c) => `Roohani By Noiz at Ansal Plaza, Andrews Ganj, Delhi: unlimited food & drinks packages from ${from} per person, all taxes included, for groups of ${c.groups}. Book on PAXO.`,
+    about: (c) => [
       "Roohani By Noiz is a cafe and bar on the ground floor of Ansal Plaza in Andrews Ganj, Delhi. It has a full cocktail, spirits and food menu, and its packages give groups 3 hours of unlimited food and drinks.",
-      "It takes parties of 20 up to 200 guests. Choose a Silver, Gold or Platinum package, and send one booking request on PAXO.",
+      `It takes parties of ${c.minG} up to ${c.cap} guests. Choose a Silver, Gold or Platinum package, and send one booking request on PAXO.`,
     ],
-    faq: [
-      ["What unlimited packages does Roohani By Noiz offer?", "Three: Silver at ₹2,500 per person, Gold at ₹3,500 and Platinum at ₹6,000. All three include alcohol and differ in the liquor brands served. Prices include all taxes."],
+    faq: (c) => [
+      ["What unlimited packages does Roohani By Noiz offer?", `${cap1(c.nWord)}: ${c.list()}. All ${c.nWord} include alcohol and differ in the liquor brands served. Prices include all taxes.`],
       ["What food is included?", "Every package lets you choose 3 veg starters, 3 non-veg starters, 2 veg mains, 2 non-veg mains and 1 dessert."],
       ["How long does a package last?", "Each package gives you 3 hours of unlimited food and drinks."],
-      ["How many guests can Roohani By Noiz host?", "Every package needs at least 20 guests, and the venue can host up to 200 guests."],
+      ["How many guests can Roohani By Noiz host?", `${c.minEvery}, and the venue can host up to ${c.cap} guests.`],
     ],
   },
   "cafe-mrp-delhi": {
     title: "Cafe MRP, Connaught Place, Delhi – Unlimited Food & Drinks",
-    desc: (from) => `Cafe MRP in Connaught Place, Delhi: 3 unlimited food & drinks packages from ${from} per person, GST included, for groups of 20 to 100. Book on PAXO.`,
-    about: [
-      "Cafe MRP is a first-floor cafe on Radial Road 5 in Connaught Place, New Delhi, opposite Odeon Cinema. It hosts group parties of 20 to 100 guests, with food and drinks packages booked through PAXO at one price per person.",
-      "There are three packages, all for 3 hours with GST included. Jambo (₹1,250) is food with soft drinks, juices and mocktails. Silver (₹1,700) and Gold (₹1,900) add alcohol. A dessert of brownie and ice cream comes with each, and the DJ is included for evening parties starting at 7 PM.",
+    desc: (from, c) => `Cafe MRP in Connaught Place, Delhi: unlimited food & drinks packages from ${from} per person, GST included, for groups of ${c.groups}. Book on PAXO.`,
+    about: (c) => [
+      `Cafe MRP is a first-floor cafe on Radial Road 5 in Connaught Place, New Delhi, opposite Odeon Cinema. It hosts group parties of ${c.groups} guests, with food and drinks packages booked through PAXO at one price per person.`,
+      `There are ${c.nWord} packages, all for 3 hours with GST included. Jambo (${c.price("Jambo")}) is food with soft drinks, juices and mocktails. Silver (${c.price("Silver")}) and Gold (${c.price("Gold")}) add alcohol. A dessert of brownie and ice cream comes with each, and the DJ is included for evening parties starting at 7 PM.`,
     ],
-    faq: [
-      ["What are the Cafe MRP packages and prices?", "Jambo is ₹1,250, Silver ₹1,700 and Gold ₹1,900 per person, GST included. Jambo has no alcohol."],
+    faq: (c) => [
+      ["What are the Cafe MRP packages and prices?", `Jambo is ${c.price("Jambo")}, Silver ${c.price("Silver")} and Gold ${c.price("Gold")} per person, GST included. Jambo has no alcohol.`],
       ["Is a DJ included?", "Yes, for evening parties starting at 7 PM or later. For parties before 7 PM, a DJ is available on request for an extra ₹3,000."],
-      ["How many guests do I need, and who can drink?", "The minimum is 20 guests and the venue holds up to 100. Alcohol is served only to guests aged 25 and above, and ID may be asked."],
+      ["How many guests do I need, and who can drink?", `The minimum is ${c.minG} guests and the venue holds up to ${c.cap}. Alcohol is served only to guests aged 25 and above, and ID may be asked.`],
       ["How do I book and pay?", "Book on PAXO. For events more than 72 hours away, a refundable 20% deposit confirms the booking. For events within 72 hours it is 50% and non-refundable. You pay the balance at the venue."],
     ],
   },
 };
 
-function venuePage(v, slug) {
+function venuePage(v, slug, capBySlug = {}) {
   const path = `/venues/${slug}/`;
   const pkgs = [...v.venue_packages].sort((a, b) => effectivePrice(a) - effectivePrice(b));
   const from = effectivePrice(pkgs[0]);
@@ -403,7 +409,7 @@ function venuePage(v, slug) {
   const place = [v.area, v.city].filter(Boolean).join(", ");
   const title = `${v.name}, ${place} – Unlimited Food & Drinks`;
   const hasAlcohol = pkgs.some((p) => p.includes_alcohol);
-  const desc = `${v.name} in ${place}: ${pkgs.length} unlimited ${hasAlcohol ? "food & drinks" : "food"} package${pkgs.length === 1 ? "" : "s"} from ${inr(from)} per person, with menus and liquor brands. Book on PAXO.`;
+  const desc = `${v.name} in ${place}: unlimited ${hasAlcohol ? "food & drinks" : "food"} packages from ${inr(from)} per person, with menus and liquor brands. Book on PAXO.`;
   const appLink = v.venue_view_code ? `${SITE}/v/${v.venue_view_code}` : `${SITE}/`;
 
   const jsonld = {
@@ -459,7 +465,40 @@ function venuePage(v, slug) {
     },
   };
 
-  const seo = VENUE_SEO[slug];
+  const seoRaw = VENUE_SEO[slug];
+  let seo = seoRaw;
+  if (seoRaw) {
+    // Context for the venue-specific text: every number and price comes from this venue's live package rows.
+    const mins = pkgs.map((p) => Number(p.min_headcount) || 0);
+    const minG = mins.every((m) => m > 0) ? Math.min(...mins) : null;
+    const same = minG !== null && mins.every((m) => m === minG);
+    const capN = Number(v.guest_capacity) || null;
+    const c = {
+      n: pkgs.length,
+      nWord: numWord(pkgs.length),
+      minG,
+      cap: capN,
+      otherCap: seoRaw.alsoSlug ? capBySlug[seoRaw.alsoSlug] : null,
+      groups: minG && capN ? `${minG} to ${capN}` : "",
+      minEvery: same ? `Every package needs at least ${minG} guests` : `The smallest group is ${minG} guests`,
+      minSentence: same ? `Each package needs a minimum of ${minG} guests.` : `The smallest group is ${minG} guests.`,
+      minHere: same ? `each package here needs a minimum of ${minG} guests` : `the smallest group here is ${minG} guests`,
+      price: (name) => {
+        const p = pkgs.find((x) => x.name === name);
+        if (!p) console.warn(`make-venue-pages: ${slug}: no live package named "${name}"; check VENUE_SEO text`);
+        return p ? inr(effectivePrice(p)) : "the listed price";
+      },
+      // "Silver at ₹1,499 per person (note), Gold at ₹2,499 (note) and Platinum at ₹4,499 (note)", cheapest first.
+      // notes: optional { packageName: "what it pours" }; a note whose package no longer exists is reported and skipped.
+      list: (notes = {}) => {
+        for (const k of Object.keys(notes)) if (!pkgs.some((p) => p.name === k)) console.warn(`make-venue-pages: ${slug}: note for missing package "${k}"`);
+        const items = pkgs.map((p, i) => `${p.name} at ${inr(effectivePrice(p))}${i === 0 ? " per person" : ""}${notes[p.name] ? ` (${notes[p.name]})` : ""}`);
+        return items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : items[0];
+      },
+    };
+    const call = (x) => (typeof x === "function" ? x(c) : x);
+    seo = { ...seoRaw, title: call(seoRaw.title), about: call(seoRaw.about), faq: call(seoRaw.faq), alsoRest: call(seoRaw.alsoRest), desc: (from) => seoRaw.desc(from, c) };
+  }
   let body = head({
     title: seo ? seo.title : title,
     desc: seo ? seo.desc(inr(from)) : desc,
@@ -483,7 +522,7 @@ function venuePage(v, slug) {
 ${v.address ? `<p class="sub">${esc(v.address)}</p>` : ""}
 <p><a href="${esc(mapsLink(v))}" rel="noopener">View on Google Maps</a></p>
 ${photos.length ? `<div class="photos">${photos.map((src, i) => `<img src="${esc(src)}" alt="${esc(`${v.name}, ${place}, photo ${i + 1}`)}" loading="${i ? "lazy" : "eager"}" width="400" height="300" />`).join("")}</div>` : ""}
-<p>${pkgs.length} unlimited party package${pkgs.length === 1 ? "" : "s"} from <strong>${inr(from)} per person</strong>${v.guest_capacity ? `, for groups of up to ${esc(v.guest_capacity)} guests` : ""}.</p>
+<p>Unlimited party packages from <strong>${inr(from)} per person</strong>${v.guest_capacity ? `, for groups of up to ${esc(v.guest_capacity)} guests` : ""}.</p>
 ${v.description ? `<p class="muted">${esc(v.description)}</p>` : ""}
 <div class="cta">
 <a class="btn gold" href="${esc(waLink(`Hi PAXO, I'd like to book a party package at ${v.name}, ${place}.`))}">Book on WhatsApp ${WHATSAPP_LABEL}</a>
@@ -520,7 +559,7 @@ function indexPage(entries) {
   let body = head({ title, desc, path, jsonld });
   body += `<main>
 <h1>Party venues in Delhi NCR</h1>
-<p class="sub">Unlimited food &amp; drinks packages, priced per person, at ${entries.length} venues across ${cities.join(", ")}.</p>
+<p class="sub">Unlimited food &amp; drinks packages, priced per person, across ${cities.join(", ")}.</p>
 <div class="cta"><a class="btn gold" href="${esc(waLink("Hi PAXO, I'd like help booking a party venue."))}">Book on WhatsApp ${WHATSAPP_LABEL}</a><a class="btn ghost" href="/">Open the PAXO app</a></div>
 <h2>Popular searches</h2>
 <ul class="chips">${LANDING_LINKS.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul>
@@ -618,14 +657,14 @@ const LANDINGS = [
     path: "/unlimited-food-and-drinks-packages-delhi/",
     h1: "Party Places in Delhi with Unlimited Food & Drinks",
     title: "Unlimited Food & Drinks Packages in Delhi – Prices | PAXO",
-    desc: (c) => `Party places in Delhi with unlimited food & drinks, with prices, photos & liquor brands: ${c.pkgText} at ${c.venuesText} from ${c.from} per person. Book on WhatsApp.`,
+    desc: (c) => `Party places in Delhi with unlimited food & drinks, with prices, photos & liquor brands. From ${c.from} per person. Book on WhatsApp.`,
     match: (v) => v.city === "Delhi",
     topic: "an unlimited food and drinks package in Delhi",
     wa: "unlimited food & drinks packages in Delhi",
     faq: (t) => [FAQ.duration(t), FAQ.minGuests("a party package in Delhi"), FAQ.dj(), FAQ.book(), FAQ.deposit(), FAQ.brands()],
     intro: (c) => [
       `Planning a party in Delhi and want one clear price per person instead of a long bill at the end of the night? An unlimited food and drinks package does exactly that. You pick a venue and a package, tell us how many guests are coming, and everyone eats and drinks from the package menu for the whole session. Nobody has to split individual orders, and there is no surprise tab when the music stops.`,
-      `Below are the live PAXO packages in Delhi: ${c.pkgText} at ${c.venuesText} in ${c.areas}. Each row shows the per-person price after any current offer, whether alcohol is included, the headline liquor brands and the minimum group size, so you can compare restaurants, bars and lounges side by side. The prices come straight from each venue's current listing on PAXO.`,
+      `Below are the live PAXO packages in Delhi, in ${c.areas}. Each row shows the per-person price after any current offer, whether alcohol is included, the headline liquor brands and the minimum group size, so you can compare restaurants, bars and lounges side by side. The prices come straight from each venue's current listing on PAXO.`,
       `Food-only options work well for family gatherings and groups who prefer not to drink, while the liquor packages step up from Indian-made spirits to imported brands and single malts. Open any venue to see its photos, the full menu and every package it offers, then book on WhatsApp in a couple of minutes.`,
     ],
   },
@@ -633,14 +672,14 @@ const LANDINGS = [
     path: "/unlimited-food-and-drinks-packages-gurgaon/",
     h1: "Party Places in Gurgaon (Gurugram) with Unlimited Food & Drinks",
     title: "Unlimited Food & Drinks Packages in Gurgaon | PAXO",
-    desc: (c) => `Party places in Gurgaon (Gurugram) with unlimited food & drinks, with prices, photos & liquor brands: ${c.pkgText} at ${c.venuesText} from ${c.from} per person.`,
+    desc: (c) => `Party places in Gurgaon (Gurugram) with unlimited food & drinks, with prices, photos & liquor brands. From ${c.from} per person.`,
     match: (v) => v.city === "Gurugram" || v.city === "Gurgaon",
     topic: "an unlimited food and drinks package in Gurugram",
     wa: "unlimited food & drinks packages in Gurugram",
     faq: (t) => [FAQ.duration(t), FAQ.minGuests("a party package in Gurugram"), FAQ.dj(), FAQ.deposit(), FAQ.book(), FAQ.brands("Can I choose the liquor brands?")],
     intro: (c) => [
       `Gurugram has no shortage of places to party, but comparing group deals usually means calling each place, waiting for a quote and then doing the maths per head yourself. This page skips that step. It lists the live PAXO party packages in Gurgaon (Gurugram) with the price per person already worked out.`,
-      `PAXO currently lists ${c.pkgText} at ${c.venuesText} in ${c.areas}. The options range from food-only spreads to packages with full liquor, so a small birthday dinner and a big team night can both find a fit. For every package you can see the price after any running offer, whether alcohol is included, the main brands poured and the minimum number of guests the venue needs.`,
+      `PAXO currently lists packages in ${c.areas}. The options range from food-only spreads to packages with full liquor, so a small birthday dinner and a big team night can both find a fit. For every package you can see the price after any running offer, whether alcohol is included, the main brands poured and the minimum number of guests the venue needs.`,
       `Because every package is a fixed-time session where your group orders freely from the package menu, the host knows the total before the party starts. That makes budgeting easy when you are collecting money from friends or getting a spend approved at work. Open a venue page for photos and the complete menu, or message PAXO on WhatsApp and we will help you choose a package and lock in your date.`,
     ],
   },
@@ -648,14 +687,14 @@ const LANDINGS = [
     path: "/unlimited-food-and-drinks-packages-noida/",
     h1: "Party Places in Noida with Unlimited Food & Drinks",
     title: "Unlimited Food & Drinks Packages in Noida – Prices | PAXO",
-    desc: (c) => `Party places in Noida with unlimited food & drinks, with prices, photos & liquor brands: ${c.pkgText} at ${c.venuesText} from ${c.from} per person. Book on WhatsApp.`,
+    desc: (c) => `Party places in Noida with unlimited food & drinks, with prices, photos & liquor brands. From ${c.from} per person. Book on WhatsApp.`,
     match: (v) => v.city === "Noida",
     topic: "an unlimited food and drinks package in Noida",
     wa: "unlimited food & drinks packages in Noida",
     faq: (t) => [FAQ.duration(t), FAQ.minGuests("a party package in Noida"), FAQ.book(), FAQ.deposit(), FAQ.dj(), FAQ.brands()],
     intro: (c) => [
       `Hosting a get-together in Noida? Ordering dish by dish for a big group gets slow and expensive, and someone always ends up settling an awkward bill. A package flips that around: every guest gets unlimited food, and drinks if you choose an alcohol package, for a set session at one per-person rate that you know before you arrive.`,
-      `Here you will find ${c.pkgText} at ${c.venuesText} in ${c.areas}, all live on PAXO right now. The table compares each package's price per person, whether it includes alcohol, the leading liquor brands and the smallest group the venue accepts. If a venue is running an offer, the discounted price is the one shown.`,
+      `Here you will find packages in ${c.areas}, all live on PAXO right now. The table compares each package's price per person, whether it includes alcohol, the leading liquor brands and the smallest group the venue accepts. If a venue is running an offer, the discounted price is the one shown.`,
       `Noida packages are a good fit for college reunions, society celebrations, farewells and weekend parties with friends from across the city. There are food-only choices for mixed groups, and liquor tiers that move from popular Indian-made spirits up to imported whisky, vodka and gin. Tap a venue to see photos and the full menu, then send us a WhatsApp with your date and guest count to book.`,
     ],
   },
@@ -663,14 +702,14 @@ const LANDINGS = [
     path: "/unlimited-drinks-packages-delhi-ncr/",
     h1: "Unlimited Drinks Packages in Delhi NCR",
     title: "Unlimited Drinks Packages in Delhi NCR – Prices | PAXO",
-    desc: (c) => `Unlimited alcohol party packages in Delhi NCR, with prices, photos & liquor brands: ${c.pkgText} at ${c.venuesText} from ${c.from} per person, sorted by price.`,
+    desc: (c) => `Unlimited alcohol party packages in Delhi NCR, with prices, photos & liquor brands. From ${c.from} per person, sorted by price.`,
     matchPkg: (p) => p.includes_alcohol,
     topic: "an unlimited drinks package",
     wa: "unlimited drinks packages in Delhi NCR",
     faq: (t) => [FAQ.brands("Which liquor brands are included in an unlimited drinks package?"), FAQ.duration(t), FAQ.minGuests("an unlimited drinks package"), FAQ.deposit(), FAQ.book(), FAQ.dj()],
     intro: (c) => [
       `If drinks are the heart of your party, an unlimited drinks package is the simplest way to keep everyone's glass full without running up a bar tab. Each package below includes alcohol along with food, priced per person for the whole session, so the cost does not change no matter who orders the next round.`,
-      `This list covers every alcohol package live on PAXO across ${c.cities}: ${c.pkgText} at ${c.venuesText}, sorted from the lowest price per person upwards. The cheapest currently starts at ${c.from}. As you go down the table, packages move from beer and Indian-made whisky, vodka and rum to imported labels and single malts, and the "Top liquor brands" column shows what each tier is built around.`,
+      `This list covers every alcohol package live on PAXO across ${c.cities}, sorted from the lowest price per person upwards. The cheapest currently starts at ${c.from}. As you go down the table, packages move from beer and Indian-made whisky, vodka and rum to imported labels and single malts, and the "Top liquor brands" column shows what each tier is built around.`,
       `Comparing on price alone can be misleading, so check the minimum group size too, since some venues need more guests than others. When you have found the right balance of budget and brands, open the venue page for the complete drinks list and food menu, or message PAXO on WhatsApp with your date and headcount and we will confirm the details for you.`,
     ],
   },
@@ -678,14 +717,14 @@ const LANDINGS = [
     path: "/premium-liquor-packages-delhi-ncr/",
     h1: "Premium Liquor Packages in Delhi NCR",
     title: "Premium Liquor Party Packages in Delhi NCR | PAXO",
-    desc: (c) => `Premium liquor party packages with single malts and imported spirits: ${c.pkgText} at ${c.venuesText} in Delhi NCR from ${c.from} per person. Compare and book.`,
+    desc: (c) => `Premium liquor party packages with single malts and imported spirits in Delhi NCR. From ${c.from} per person. Compare and book.`,
     matchPkg: isPremium,
     topic: "a premium liquor package",
     wa: "premium liquor packages in Delhi NCR",
     faq: (t) => [FAQ.brands("Are the single malt and imported brands guaranteed?"), FAQ.duration(t), FAQ.minGuests("a premium liquor package"), FAQ.dj(), FAQ.deposit(), FAQ.book()],
     intro: (c) => [
       `Some celebrations call for more than the house pour. Premium liquor packages bring single malts and imported spirits to the table, with brands such as Glenfiddich, Glenlivet, Chivas Regal, Grey Goose, Monkey Shoulder and Indri, poured for your group throughout the session at a fixed price per person.`,
-      `PAXO has ${c.pkgText} at this level right now, at ${c.venuesText} across ${c.cities}, starting from ${c.from} per person. We include a package here when its listed brands feature single malt whisky or imported premium spirits; packages built only around Indian-made spirits and beer are left out. The table shows the headline brands for each package so you can quickly spot the labels your guests will care about.`,
+      `PAXO has packages at this level right now across ${c.cities}, starting from ${c.from} per person. We include a package here when its listed brands feature single malt whisky or imported premium spirits; packages built only around Indian-made spirits and beer are left out. The table shows the headline brands for each package so you can quickly spot the labels your guests will care about.`,
       `Premium packages suit milestone birthdays, anniversaries, client evenings and celebrations where the drinks are part of the experience. Because the price is per person and fixed for the session, you can offer top-shelf drinks without worrying about how the bill will look at the end. Open any venue for the full brand list and menu, or message PAXO on WhatsApp and we will help you compare the options.`,
     ],
   },
@@ -693,14 +732,14 @@ const LANDINGS = [
     path: "/non-alcoholic-party-packages-delhi-ncr/",
     h1: "Non-Alcoholic Party Packages in Delhi NCR",
     title: "Non-Alcoholic Party Packages in Delhi NCR | PAXO",
-    desc: (c) => `Non-alcoholic party packages (food, mocktails & soft drinks) with prices & photos: ${c.pkgText} at ${c.venuesText} in Delhi NCR from ${c.from} per person.`,
+    desc: (c) => `Non-alcoholic party packages (food, mocktails & soft drinks) with prices & photos in Delhi NCR. From ${c.from} per person.`,
     matchPkg: (p) => !p.includes_alcohol,
     topic: "a non-alcoholic party package",
     wa: "non-alcoholic party packages in Delhi NCR",
     faq: (t) => [FAQ.duration(t), FAQ.minGuests("a non-alcoholic package"), FAQ.dj(), FAQ.deposit(), FAQ.book()],
     intro: (c) => [
       `Not every great party needs alcohol. Family functions, kids' and teen birthdays, religious celebrations, office lunches and groups with lots of non-drinkers all work better with a package built around food, mocktails and soft drinks. That is exactly what this page lists.`,
-      `There are ${c.pkgText} live on PAXO right now at ${c.venuesText} across ${c.cities}, starting from ${c.from} per person. None of them include alcohol; each one is built around unlimited food from the venue's package menu, with mocktails or soft drinks as the venue lists them. The table shows the price after any running offer and the minimum group size, so you can shortlist quickly.`,
+      `There are packages live on PAXO right now across ${c.cities}, starting from ${c.from} per person. None of them include alcohol; each one is built around unlimited food from the venue's package menu, with mocktails or soft drinks as the venue lists them. The table shows the price after any running offer and the minimum group size, so you can shortlist quickly.`,
       `A food-and-mocktails package is also the most budget-friendly way to host a large group, and it keeps the evening relaxed for guests of every age. Many of these venues are lively bars and lounges, so you still get the music and the atmosphere of a night out. Open a venue to see the full food menu, starters and desserts, or message PAXO on WhatsApp with your date and guest count and we will set it up.`,
     ],
   },
@@ -708,14 +747,14 @@ const LANDINGS = [
     path: "/birthday-party-packages-delhi-ncr/",
     h1: "Birthday Party Places in Delhi NCR",
     title: "Birthday Party Packages in Delhi NCR – Prices | PAXO",
-    desc: (c) => `Birthday party places in Delhi NCR with prices, photos & liquor brands: ${c.pkgText} at ${c.venuesText} from ${c.from} per person. DJ at most venues. Book on WhatsApp.`,
+    desc: (c) => `Birthday party places in Delhi NCR with prices, photos & liquor brands. From ${c.from} per person. DJ at most venues. Book on WhatsApp.`,
     matchPkg: () => true,
     topic: "a birthday party package",
     wa: "a birthday party package",
     faq: (t) => [FAQ.duration(t), FAQ.dj(), FAQ.minGuests("a birthday party package"), FAQ.deposit(), FAQ.book(), FAQ.brands()],
     intro: (c) => [
       `Birthdays are more fun when the host gets to enjoy them too. With a birthday party package you choose the venue and the menu once, invite your friends, and the venue takes care of unlimited food and drinks for the whole session. No chasing the bill, no counting who ordered what, just one price per person that everyone knows in advance.`,
-      `PAXO has ${c.pkgText} that work for birthdays, at ${c.venuesText} across ${c.cities}. Prices start from ${c.from} per person, and the list runs from food-only packages for family celebrations to full liquor packages for a proper night out. Every row shows the price, whether alcohol is included, the main brands and the minimum number of guests, sorted from the most affordable upwards.`,
+      `PAXO has packages that work for birthdays across ${c.cities}. Prices start from ${c.from} per person, and the list runs from food-only packages for family celebrations to full liquor packages for a proper night out. Every row shows the price, whether alcohol is included, the main brands and the minimum number of guests, sorted from the most affordable upwards.`,
       `Pick the vibe first: a buzzing bar for a 21st or 30th, a lounge for a dressier celebration, or a restaurant for a family dinner with cake afterwards. Then match the package to your guest list and budget. Open any venue for photos and the complete menu, or message PAXO on WhatsApp with the date, the birthday person's name and your headcount, and we will help you book.`,
     ],
   },
@@ -723,7 +762,7 @@ const LANDINGS = [
     path: "/office-party-packages-delhi-ncr/",
     h1: "Corporate & Office Party Packages in Delhi NCR",
     title: "Corporate & Office Party Packages in Delhi NCR | PAXO",
-    desc: (c) => `Corporate, office and team party packages in Delhi NCR: ${c.pkgText} at ${c.venuesText} from ${c.from} per person. Companies book a venue's unlimited food and drinks package through PAXO.`,
+    desc: (c) => `Corporate, office and team party packages in Delhi NCR. From ${c.from} per person. Companies book a venue's unlimited food and drinks package through PAXO.`,
     matchPkg: () => true,
     sortByCity: true,
     topic: "a corporate party package",
@@ -738,7 +777,7 @@ const LANDINGS = [
     ],
     intro: (c) => [
       `Planning a corporate party, an office party or a team party in Delhi NCR? Companies book a venue's unlimited food and drinks package through PAXO: choose a package, send one request with your date, time and group size, and the venue confirms it.`,
-      `This page lists ${c.pkgText} at ${c.venuesText} across ${c.cities}, grouped by city so you can pick somewhere close to the office, starting from ${c.from} per person. Each row shows the price per person, whether alcohol is included, the key brands and the minimum group size.`,
+      `This page lists packages across ${c.cities}, grouped by city so you can pick somewhere close to the office, starting from ${c.from} per person. Each row shows the price per person, whether alcohol is included, the key brands and the minimum group size.`,
       `PAXO helps your company choose the venue, the date and the group size over call or WhatsApp. The balance is paid at the venue, and you get an official receipt. Open any venue page for its full menu, then message us with your date and headcount.`,
     ],
     // Extra sections, placed after the packages table and before the shared "How to book" section.
@@ -791,8 +830,6 @@ function landingPage(def, entries, areaPages = []) {
   const vset = [...new Map(rows.map((r) => [r.e.slug, r.e.v])).values()];
   const ctx = {
     from: rows.length ? inr(Math.min(...rows.map((r) => r.price))) : "",
-    venuesText: plural(vset.length, "venue", "venues"),
-    pkgText: plural(rows.length, "package", "packages"),
     areas: joinList([...new Set(vset.map((v) => v.area).filter(Boolean))]),
     cities: joinList(CITY_ORDER.filter((c) => vset.some((v) => v.city === c))),
   };
@@ -871,7 +908,6 @@ table.pk.ap{min-width:520px}
 `.trim();
 
 const normName = (s) => String(s || "").toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
-const numWord = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
 const aOrAn = (w) => (/^[aeiou]/i.test(w) ? "an" : "a");
 
 // Each phrase restates the venue's own description in the database; capacity is read from the venue row.
@@ -932,8 +968,8 @@ const AREA_PAGES = [
     desc: (c) => `Compare ${c.names} in Connaught Place, Delhi. Unlimited food & drinks packages from ${c.from} per person. Book on PAXO.`,
     wa: "a party package in Connaught Place, Delhi",
     intro: (c) => [
-      `PAXO lists ${numWord(c.n)} party venues in Connaught Place, Delhi: ${c.names}. ${c.vs.map(factSentence).join(" ")}`,
-      `Packages are priced per person, from ${c.from} to ${c.to} across the ${numWord(c.n)} venues. Open a venue to see its photos, full menu and every package, or book it in the PAXO app.`,
+      `PAXO lists these party venues in Connaught Place, Delhi: ${c.names}. ${c.vs.map(factSentence).join(" ")}`,
+      `Packages are priced per person, from ${c.from} to ${c.to} across these venues. Open a venue to see its photos, full menu and every package, or book it in the PAXO app.`,
     ],
     faq: (c) => [
       [
@@ -966,7 +1002,7 @@ const AREA_PAGES = [
     intro: (c) => {
       const west = c.vs.filter((e) => normName(e.v.area) !== "punjabi bagh");
       return [
-        `Punjabi Bagh, in West Delhi, has ${numWord(c.n)} venues on PAXO: ${c.names}${west.length ? `. ${joinList(west.map((e) => e.v.name))} ${west.length === 1 ? "is" : "are"} listed under ${joinList([...new Set(west.map((e) => e.v.area))])}` : ""}.`,
+        `Party venues on PAXO in Punjabi Bagh, West Delhi: ${c.names}${west.length ? `. ${joinList(west.map((e) => e.v.name))} ${west.length === 1 ? "is" : "are"} listed under ${joinList([...new Set(west.map((e) => e.v.area))])}` : ""}.`,
         c.vs.map(factSentence).join(" "),
         `Packages run from ${c.from} to ${c.to} per person, and capacity runs from ${Math.min(...c.vs.map((e) => Number(e.v.guest_capacity) || 0))} to ${Math.max(...c.vs.map((e) => Number(e.v.guest_capacity) || 0))} guests, so the choice is mostly about group size and budget.`,
       ];
@@ -1008,8 +1044,8 @@ const AREA_PAGES = [
     intro: (c) => {
       const addr = [...new Set(c.vs.map((e) => e.v.address))];
       return [
-        `Sector 98, Noida, has ${numWord(c.n)} venues on PAXO, ${c.names}${addr.length === 1 ? `, and they share one address: ${addr[0]}` : ""}. ${c.vs.map(factSentence).join(" ")}`,
-        `${allSamePackages(c.vs) ? `Both list the same ${numWord(pkgsOf(c.vs[0]).length)} package names at the same prices, ` : "Packages "}${allSamePackages(c.vs) ? "from" : "run from"} ${c.from} to ${c.to} per person. ${minGuestsText(c.vs)} The choice comes down to the setting and how big your group is.`,
+        `Party venues on PAXO in Sector 98, Noida: ${c.names}${addr.length === 1 ? `, and they share one address: ${addr[0]}` : ""}. ${c.vs.map(factSentence).join(" ")}`,
+        `${allSamePackages(c.vs) ? `Both list the same package names at the same prices, ` : "Packages "}${allSamePackages(c.vs) ? "from" : "run from"} ${c.from} to ${c.to} per person. ${minGuestsText(c.vs)} The choice comes down to the setting and how big your group is.`,
       ];
     },
     faq: (c) => {
@@ -1092,7 +1128,7 @@ function buildAreaPage(def, entries) {
 <p class="lead">Starting from ${c.from} per person</p>
 <div class="intro">${intro.map((t) => `<p>${esc(t)}</p>`).join("\n")}</div>
 <div class="cta"><a class="btn gold" href="${esc(waLink(waText))}">Book on WhatsApp ${WHATSAPP_LABEL}</a><a class="btn ghost" href="/venues/">See all venues</a></div>
-<h2>Venues in ${esc(def.areaLabel)} (${vs.length})</h2>
+<h2>Venues in ${esc(def.areaLabel)}</h2>
 ${vs
   .map((e) => {
     const appLink = e.v.venue_view_code ? `${SITE}/v/${e.v.venue_view_code}` : `${SITE}/`;
@@ -1189,9 +1225,10 @@ async function main() {
 
   // Rebuild public/venues from scratch so venues that went offline drop out.
   if (existsSync("public/venues")) rmSync("public/venues", { recursive: true, force: true });
+  const capBySlug = Object.fromEntries(entries.map((e) => [e.slug, e.v.guest_capacity]));
   for (const e of entries) {
     mkdirSync(`public/venues/${e.slug}`, { recursive: true });
-    writeFileSync(`public/venues/${e.slug}/index.html`, venuePage(e.v, e.slug));
+    writeFileSync(`public/venues/${e.slug}/index.html`, venuePage(e.v, e.slug, capBySlug));
   }
   writeFileSync("public/venues/index.html", indexPage(entries));
   // Area pages: only for areas with 2 or more live venues right now. The footer links come from this same list.
