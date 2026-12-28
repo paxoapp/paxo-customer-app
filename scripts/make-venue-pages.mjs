@@ -190,12 +190,12 @@ const head = ({ title, desc, path, image, jsonld, ga }) => `<!doctype html>
 <meta property="og:url" content="${SITE}${path}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(desc)}" />
-<meta property="og:image" content="${esc(image || `${SITE}/og-image.png`)}" />
+<meta property="og:image" content="${esc(image || `${SITE}/og-paxo-v2.jpg`)}" />
 <meta property="og:locale" content="en_IN" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(desc)}" />
-<meta name="twitter:image" content="${esc(image || `${SITE}/og-image.png`)}" />
+<meta name="twitter:image" content="${esc(image || `${SITE}/og-paxo-v2.jpg`)}" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
