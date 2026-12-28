@@ -58,6 +58,10 @@ const ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNqamtzc3N5bGVqd3h3YmFsdXJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0OTQ4MzEsImV4cCI6MjEwNDA3MDgzMX0.H2PkT7nkoXFDc2vBOM2lRNlih0xDUZyk9Sft1MqRzTI";
 const SESSION_STORAGE_KEY = "paxo_session";
 
+// The columns and joins a venue needs everywhere in the app. Used by the venue list and by the single-venue lookup for /v/<code> links.
+const VENUE_SELECT =
+  "*,venue_images(id,image_url),venue_packages(*,menu_quota_rules(*),package_item_pool(menu_item_id)),menu_categories(id,kind,name,menu_items(id,name,is_available)),venue_addons(id,name,description,is_active),booking_feedback(rating)";
+
 async function sb(path, { method = "GET", body, token, prefer } = {}) {
   const headers = {
     apikey: ANON_KEY,
@@ -2346,7 +2350,8 @@ export default function App() {
     const p = window.location.pathname.replace(/\/+$/, "");
     return Object.keys(PAGE_PATHS).find((k) => PAGE_PATHS[k] === p) || null;
   };
-  const [screen, setScreen] = useState(() => pathScreen() || "browse");
+  // A /v/<code> share link opens on a small "Opening venue…" screen, never on the home page.
+  const [screen, setScreen] = useState(() => pathScreen() || (/^\/v\/[A-Za-z0-9]+\/?$/.test(window.location.pathname) ? "opening" : "browse"));
   useEffect(() => {
     const here = pathScreen();
     const isPage = Object.prototype.hasOwnProperty.call(PAGE_PATHS, screen);
@@ -2426,6 +2431,7 @@ export default function App() {
   const [venuesError, setVenuesError] = useState("");
   const [venuesLoaded, setVenuesLoaded] = useState(false); // true only after a load that succeeded
   const [selectedVenue, setSelectedVenue] = useState(null);
+  const [notFoundVenue, setNotFoundVenue] = useState(false); // the not-found screen is for a /v/<code> venue link (shows "Venue not found")
   // Google Analytics 4 (src/ga4.js; the snippet is in index.html). The first page_view is sent by the snippet itself; after that, one
   // page_view per screen change (the app is a single page). Only the screen name goes with it: no venue, booking or user details.
   const gaFirstScreen = useRef(true);
@@ -2587,7 +2593,7 @@ export default function App() {
       // timeout and come back as a 500, while a retry a second later succeeds.
       const data = await withRetry(() =>
         sb(
-          "/rest/v1/venues?select=*,venue_images(id,image_url),venue_packages(*,menu_quota_rules(*),package_item_pool(menu_item_id)),menu_categories(id,kind,name,menu_items(id,name,is_available)),venue_addons(id,name,description,is_active),booking_feedback(rating)&booking_feedback.status=eq.submitted&status=eq.approved&is_live=eq.true&venue_images.order=sort_order.asc&order=created_at.desc"
+          `/rest/v1/venues?select=${VENUE_SELECT}&booking_feedback.status=eq.submitted&status=eq.approved&is_live=eq.true&venue_images.order=sort_order.asc&order=created_at.desc`
         )
       );
       setVenues(data);
@@ -3093,8 +3099,40 @@ export default function App() {
     // A real, finished load of a non-empty venue list that has no venue with this code: the link is not valid.
     if (!venuesLoaded || venuesLoading || venuesError) return;
     setPendingDeepLink(null);
+    setNotFoundVenue(pendingDeepLink.field === "venue_view_code");
     setScreen("notFound");
   }, [venues, pendingDeepLink, venuesLoaded, venuesLoading, venuesError]);
+
+  // /v/<code> opens straight away: look up just that one venue (a small query) instead of waiting for the whole venue list.
+  // If this lookup fails, the venue list load below still resolves the link, as before.
+  useEffect(() => {
+    if (!pendingDeepLink || pendingDeepLink.field !== "venue_view_code") return undefined;
+    let live = true;
+    withRetry(() =>
+      sb(
+        `/rest/v1/venues?select=${VENUE_SELECT}&venue_view_code=eq.${pendingDeepLink.code}&booking_feedback.status=eq.submitted&status=eq.approved&is_live=eq.true&venue_images.order=sort_order.asc&limit=1`
+      )
+    )
+      .then((rows) => {
+        if (!live) return;
+        setPendingDeepLink(null);
+        if (rows && rows.length) {
+          openVenue(rows[0], false);
+          window.history.replaceState(null, "", "/");
+          loadVenues(); // fill the venue list in the background
+        } else {
+          setNotFoundVenue(true);
+          setScreen("notFound");
+        }
+      })
+      .catch(() => {
+        if (live) loadVenues();
+      });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // the signed-in user's token, read at call time (party_public needs auth.uid() in 'testers' mode)
   const partyTokenRef = useRef(null);
@@ -4102,6 +4140,42 @@ export default function App() {
             <LegalLinks className="text-xs text-haze hover:text-amber transition-colors" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (screen === "opening") {
+    return (
+      <div className="theme-cream min-h-screen bg-base text-ink flex flex-col items-center justify-center px-6 text-center" data-testid="venue-opening">
+        <img src="/paxo-icon.png" alt="" width="64" height="64" className="mb-3" />
+        <p className="font-cg text-3xl font-semibold tracking-wide text-cg-ink mb-5">PAXO</p>
+        {venuesError ? (
+          <>
+            <p className="text-[16px] text-cg-muted mb-5" role="alert">
+              We couldn't open this venue right now. Please check your connection and try again.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button type="button" className="rounded-full bg-cg-gold text-cg-ink text-sm font-semibold px-5 py-2.5" onClick={() => loadVenues()}>
+                Try again
+              </button>
+              <button
+                type="button"
+                className="rounded-full border border-paxo-maroon text-paxo-maroon text-sm font-semibold px-5 py-2.5"
+                onClick={() => {
+                  setPendingDeepLink(null);
+                  window.history.replaceState(null, "", "/");
+                  setScreen("browse");
+                }}
+              >
+                Explore venues
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="text-[16px] text-cg-muted" role="status">
+            Opening venue…
+          </p>
+        )}
       </div>
     );
   }
@@ -6009,7 +6083,27 @@ export default function App() {
 
         {LEGAL_PAGES[screen] && <LegalPage page={screen} />}
 
-        {screen === "notFound" && (
+        {screen === "notFound" && notFoundVenue && (
+          <div className="max-w-xl py-8" data-testid="venue-not-found">
+            <h1 className="font-cg text-3xl sm:text-4xl font-semibold text-cg-ink mb-3">Venue not found</h1>
+            <p className="text-[16px] leading-relaxed text-cg-muted mb-6">
+              We couldn't find a venue for the link you opened. It may be old or mistyped.
+            </p>
+            <button
+              type="button"
+              className="rounded-full bg-cg-gold text-cg-ink text-sm font-semibold px-5 py-2.5"
+              onClick={() => {
+                window.history.replaceState(null, "", "/");
+                setScreen("browse");
+                setTimeout(scrollToVenues, 400);
+              }}
+            >
+              Explore venues
+            </button>
+          </div>
+        )}
+
+        {screen === "notFound" && !notFoundVenue && (
           <div className="max-w-xl py-8" data-testid="link-not-found">
             <h1 className="font-cg text-3xl sm:text-4xl font-semibold text-cg-ink mb-3">This link isn't valid</h1>
             <p className="text-[16px] leading-relaxed text-cg-muted mb-6">
