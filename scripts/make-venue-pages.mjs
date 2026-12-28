@@ -577,6 +577,16 @@ function indexPage(entries) {
   return body + footer;
 }
 
+// lastmod for the policy pages = the date their text last changed (from git history of src/aboutCopy.js and src/legalCopy.js).
+// Update the matching date here whenever one of these pages' text changes. Not read from git at build time: Vercel builds from a shallow clone.
+const POLICY_LASTMOD = {
+  about: "2026-11-21", // meta description reworded (body text unchanged since 2026-11-05)
+  terms: "2026-11-07", // "Role of PAXO" section added
+  privacy: "2026-12-22", // Google Analytics sentence added to Cookies
+  refund: "2026-11-05", // text unchanged since launch (2026-11-10 change was a refactor to a shared constant, same wording)
+  contact: "2026-11-05", // text unchanged since launch
+};
+
 function sitemap(entries, areaPages = []) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
@@ -585,11 +595,11 @@ function sitemap(entries, areaPages = []) {
     ...LANDING_LINKS.map(([h]) => [`${SITE}${h}`, "daily", "0.9", today]),
     ...areaPages.map((a) => [`${SITE}${a.def.path}`, "daily", "0.9", today]),
     ...entries.map((e) => [`${SITE}/venues/${e.slug}/`, "weekly", "0.8", (e.v.updated_at || "").slice(0, 10) || today]),
-    [`${SITE}/about`, "monthly", "0.5"],
-    [`${SITE}/terms`, "yearly", "0.3"],
-    [`${SITE}/privacy`, "yearly", "0.3"],
-    [`${SITE}/refund`, "yearly", "0.3"],
-    [`${SITE}/contact`, "yearly", "0.3"],
+    [`${SITE}/about`, "monthly", "0.5", POLICY_LASTMOD.about],
+    [`${SITE}/terms`, "yearly", "0.3", POLICY_LASTMOD.terms],
+    [`${SITE}/privacy`, "yearly", "0.3", POLICY_LASTMOD.privacy],
+    [`${SITE}/refund`, "yearly", "0.3", POLICY_LASTMOD.refund],
+    [`${SITE}/contact`, "yearly", "0.3", POLICY_LASTMOD.contact],
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
