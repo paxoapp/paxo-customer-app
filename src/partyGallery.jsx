@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { openPhotoViewer } from "./photoViewer";
 
 // Swipeable photo slider (native scroll-snap, so a finger swipe just works) with arrows and dots, the same look as the
 // venue page slider. Photos load lazily. A photo whose link is broken is dropped; if none are left, nothing is drawn.
@@ -23,20 +24,41 @@ export function PhotoSlider({ photos, className = "" }) {
     setIndex((old) => (old === i ? old : i));
   };
   const active = Math.min(index, shown.length - 1);
+  // tap a photo: full screen; on close the slider shows the photo the guest ended on
+  const openFullScreen = (opener, from) =>
+    openPhotoViewer(
+      shown.map((p, i) => ({ src: p.image_url, alt: `Venue photo ${i + 1}` })),
+      from,
+      opener,
+      (j) => {
+        const el = track.current;
+        if (el) el.scrollTo({ left: j * el.clientWidth, behavior: "auto" });
+      }
+    );
 
   return (
     <div className={`relative ${className}`} data-testid="party-gallery">
       <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden aspect-video bg-gradient-to-br from-surface to-[#e4dcc8]">
-        {shown.map((p) => (
+        {shown.map((p, i) => (
           <img
             key={p.id}
             src={p.image_url}
             alt=""
+            role="button"
+            tabIndex={0}
+            aria-label="Open photo full screen"
+            onClick={(e) => openFullScreen(e.currentTarget, i)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openFullScreen(e.currentTarget, i);
+              }
+            }}
             loading="lazy"
             decoding="async"
             draggable={false}
             onError={() => setBroken((s) => (s.has(p.id) ? s : new Set(s).add(p.id)))}
-            className="w-full h-full shrink-0 snap-center object-cover"
+            className="w-full h-full shrink-0 snap-center object-cover cursor-zoom-in"
           />
         ))}
       </div>
