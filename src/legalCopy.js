@@ -44,6 +44,7 @@ export const LEGAL_PAGES = {
     path: "/privacy",
     title: "Privacy Policy",
     pageTitle: "Privacy Policy — PAXO",
+    updated: "Last updated: 22 December 2026",
     description: "What personal information PAXO collects, why, who it is shared with, and your choices.",
     blocks: [
       { t: "p", text: "This policy explains what personal information PAXO collects, why, and your choices." },
