@@ -9,6 +9,7 @@ import { LANDING_LINKS } from "../src/seoLinks.js";
 import { staticFooterHtml } from "../src/siteFooter.js";
 import { AREA_LINKS } from "../src/areaLinks.js";
 import { ga4HeadHtml } from "../src/ga4.js";
+import { openPhotoViewer } from "../src/photoViewer.js";
 
 const SITE = "https://www.mypaxo.in";
 const WHATSAPP_NUMBER = "919625261665";
@@ -139,7 +140,9 @@ h3{font-size:19px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 4px}
 .muted{color:var(--muted)}
 .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:20px 0}
+.photos a{display:block;border-radius:16px;cursor:zoom-in}
 .photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.photos a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .btn{display:inline-block;padding:11px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px}
 .btn.gold{background:var(--gold);color:#1b1713;box-shadow:0 6px 16px rgba(236,190,62,.4)}
@@ -401,6 +404,22 @@ const VENUE_SEO = {
   },
 };
 
+// Tapping a venue photo opens it full screen (the same viewer the app uses, src/photoViewer.js, inlined here).
+// Each photo is a plain link to the image, so without JavaScript it just opens the picture.
+const photoViewerScript = `<script>
+(function () {
+  var open = ${openPhotoViewer.toString()};
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest(".photos a") : null;
+    if (!a) return;
+    var links = [].slice.call(document.querySelectorAll(".photos a"));
+    e.preventDefault();
+    open(links.map(function (l) { var im = l.querySelector("img"); return { src: l.getAttribute("href"), alt: im ? im.alt : "" }; }), links.indexOf(a), a);
+  });
+})();
+</script>
+`;
+
 function venuePage(v, slug, capBySlug = {}) {
   const path = `/venues/${slug}/`;
   const pkgs = [...v.venue_packages].sort((a, b) => effectivePrice(a) - effectivePrice(b));
@@ -521,7 +540,7 @@ function venuePage(v, slug, capBySlug = {}) {
 <p class="sub">${esc([v.venue_type, place].filter(Boolean).join(" · "))}</p>
 ${v.address ? `<p class="sub">${esc(v.address)}</p>` : ""}
 <p><a href="${esc(mapsLink(v))}" rel="noopener">View on Google Maps</a></p>
-${photos.length ? `<div class="photos">${photos.map((src, i) => `<img src="${esc(src)}" alt="${esc(`${v.name}, ${place}, photo ${i + 1}`)}" loading="${i ? "lazy" : "eager"}" width="400" height="300" />`).join("")}</div>` : ""}
+${photos.length ? `<div class="photos">${photos.map((src, i) => `<a href="${esc(src)}"><img src="${esc(src)}" alt="${esc(`${v.name}, ${place}, photo ${i + 1}`)}" loading="${i ? "lazy" : "eager"}" width="400" height="300" /></a>`).join("")}</div>` : ""}
 <p>Unlimited party packages from <strong>${inr(from)} per person</strong>${v.guest_capacity ? `, for groups of up to ${esc(v.guest_capacity)} guests` : ""}.</p>
 ${v.description ? `<p class="muted">${esc(v.description)}</p>` : ""}
 <div class="cta">
@@ -540,7 +559,7 @@ ${seo.alsoSlug ? `<h2>Also in Skymark One</h2>
 <p><a href="/venues/${seo.alsoSlug}/">${esc(seo.alsoName)}</a>${esc(seo.alsoRest)}</p>
 ` : ""}` : ""}<p><a href="/venues/">See all PAXO venues in Delhi, Gurugram and Noida</a></p>
 </main>
-`;
+${photos.length ? photoViewerScript : ""}`;
   return body + footer;
 }
 

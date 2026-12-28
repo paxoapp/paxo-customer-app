@@ -18,6 +18,7 @@ import { LEGAL_PAGES, REFUND_TIMELINE } from "./legalCopy.js";
 import { LegalPage, LegalLinks } from "./legalPages.jsx";
 import { SOCIAL_LINKS, FOOTER_GROUPS } from "./siteFooter.js";
 import { venueSlug } from "./ga4.js";
+import { openPhotoViewer } from "./photoViewer";
 import { whatsappContext, WhatsAppFloat, WhatsAppRow, WhatsAppFooterLink, NegotiateButton } from "./whatsapp";
 import { normalizeIndianMobile, MOBILE_ERROR } from "./phone.js";
 import { PartiesScreen, PartyDetailScreen, PartyBookingsSection, confirmPartyCashfree } from "./parties";
@@ -4537,6 +4538,13 @@ export default function App() {
                 : 0;
               const activePhoto = photos[activeIndex];
               const hasMultiple = photos.length > 1;
+              const openVenuePhotos = (opener, list, from) =>
+                openPhotoViewer(
+                  list.map((p, i) => ({ src: p.image_url, alt: `${selectedVenue.name}, photo ${i + 1}` })),
+                  from,
+                  opener,
+                  (i) => setVenuePhotoIndex(i)
+                );
               return (
                 <div className="aspect-video mb-4 rounded-2xl overflow-hidden shadow-hero bg-gradient-to-br from-surface to-[#e4dcc8] relative">
                   <img
@@ -4544,7 +4552,17 @@ export default function App() {
                     alt=""
                     onError={hideBrokenImg}
                     onLoad={restoreImg}
-                    className="w-full h-full object-cover"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Open photo full screen"
+                    onClick={(e) => openVenuePhotos(e.currentTarget, photos, activeIndex)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openVenuePhotos(e.currentTarget, photos, activeIndex);
+                      }
+                    }}
+                    className="w-full h-full object-cover cursor-zoom-in"
                   />
                   {hasMultiple && (
                     <>
