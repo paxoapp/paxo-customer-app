@@ -251,7 +251,7 @@ const mapsLink = (v) =>
 const ogImage = (v) =>
   (v.venue_images || [])
     .map((i) => i.image_url)
-    .find((u) => /\.(jpe?g|png)$/i.test(String(u || "").split("?")[0])) || `${SITE}/og-image.png`;
+    .find((u) => /\.(jpe?g|png)$/i.test(String(u || "").split("?")[0])) || `${SITE}/og-paxo-v2.jpg`;
 const venueTypeSchema =(v) => (/bar|pub|lounge|club|brew/i.test(`${v.venue_type} ${v.name}`) ? "BarOrPub" : "Restaurant");
 
 function packageHtml(v, p) {
