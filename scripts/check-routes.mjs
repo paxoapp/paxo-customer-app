@@ -8,7 +8,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { AREA_LINKS } from "../src/areaLinks.js";
-import { LANDING_LINKS, GUIDE_PATH, NOIDA_CORPORATE_PATH, DELHI_CORPORATE_PATH, OFFICE_PAGE_PATH } from "../src/seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH, NOIDA_CORPORATE_PATH, DELHI_CORPORATE_PATH, GURGAON_CORPORATE_PATH, OFFICE_PAGE_PATH } from "../src/seoLinks.js";
 
 const DIST = "dist";
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
@@ -161,8 +161,9 @@ for (const p of [...real].sort()) {
 // 3d. Corporate city pages (Noida, Delhi): a real page, in the sitemap, with valid schema, linked from the city page, the Delhi NCR corporate
 // page and each other, showing no venue count (only the "Packages (N)" heading may show a count), no "banquet", and no venue of another city.
 for (const cfg of [
-  { name: "Noida", p: NOIDA_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-noida/", other: DELHI_CORPORATE_PATH, notCity: ["delhi", "gurugram", "gurgaon"], banned: [] },
-  { name: "Delhi", p: DELHI_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-delhi/", other: NOIDA_CORPORATE_PATH, notCity: ["noida", "gurugram", "gurgaon"], banned: [[/three hours/i, 'the text "three hours"'], [/20 or more/i, 'the text "20 or more"']] },
+  { name: "Noida", p: NOIDA_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-noida/", others: [DELHI_CORPORATE_PATH, GURGAON_CORPORATE_PATH], notCity: ["delhi", "gurugram", "gurgaon"], banned: [] },
+  { name: "Delhi", p: DELHI_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-delhi/", others: [NOIDA_CORPORATE_PATH, GURGAON_CORPORATE_PATH], notCity: ["noida", "gurugram", "gurgaon"], banned: [[/three hours/i, 'the text "three hours"'], [/20 or more/i, 'the text "20 or more"']] },
+  { name: "Gurgaon", p: GURGAON_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-gurgaon/", others: [NOIDA_CORPORATE_PATH, DELHI_CORPORATE_PATH], notCity: ["delhi", "noida"], banned: [[/three hours/i, 'the text "three hours"'], [/20 or more/i, 'the text "20 or more"']] },
 ]) {
   const { p } = cfg;
   const h = read(p);
@@ -183,10 +184,10 @@ for (const cfg of [
   need(/<h2>Packages \(\d+\)<\/h2>/.test(main), 'missing the "Packages (N)" heading');
   need(!/banquet/i.test(h), "must not contain the word banquet");
   for (const [re, what] of cfg.banned) need(!re.test(main.replace(/<[^>]+>/g, " ")), `must not contain ${what}`);
-  need(!/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(live\s+|noida\s+|delhi\s+)?(venues?|restaurants?|clubs?|bars?|lounges?|cafes?)\b/i.test(main.replace(/<table[\s\S]*?<\/table>/g, " ").replace(/<[^>]+>/g, " ")), "must not show a count of venues (table excluded: its cells run together)");
+  need(!/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(live\s+|noida\s+|delhi\s+)?(venues?|restaurants?|clubs?|bars?|lounges?|cafes?|breweries|brewery|microbreweries|microbrewery)\b/i.test(main.replace(/<table[\s\S]*?<\/table>/g, " ").replace(/<[^>]+>/g, " ")), "must not show a count of venues (table excluded: its cells run together)");
   for (const c of cfg.notCity) need(!new RegExp(`/venues/[a-z0-9-]*-${c}/`).test(main), `links to a ${c} venue`);
-  for (const l of [cfg.city, cfg.other, OFFICE_PAGE_PATH, "/unlimited-drinks-packages-delhi-ncr/", "/non-alcoholic-party-packages-delhi-ncr/", GUIDE_PATH, "/refund", "/venues/"]) need(main.includes(`href="${l}"`), `missing link to ${l}`);
-  for (const c of [cfg.city, OFFICE_PAGE_PATH, cfg.other]) need(read(c).includes(`href="${p}"`), `${c} does not link to it`);
+  for (const l of [cfg.city, ...cfg.others, OFFICE_PAGE_PATH, "/unlimited-drinks-packages-delhi-ncr/", "/non-alcoholic-party-packages-delhi-ncr/", GUIDE_PATH, "/refund", "/venues/"]) need(main.includes(`href="${l}"`), `missing link to ${l}`);
+  for (const c of [cfg.city, OFFICE_PAGE_PATH, ...cfg.others]) need(read(c).includes(`href="${p}"`), `${c} does not link to it`);
 }
 
 // 4. things that must be 404

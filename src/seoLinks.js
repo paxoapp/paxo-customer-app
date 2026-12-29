@@ -25,9 +25,14 @@ export const NOIDA_CORPORATE_LABEL = "Corporate party places in Noida";
 // the Delhi NCR corporate page, and the Noida corporate page (which links back).
 export const DELHI_CORPORATE_PATH = "/corporate-party-places-delhi/";
 export const DELHI_CORPORATE_LABEL = "Corporate party places in Delhi";
+// Corporate party page for Gurgaon (Gurugram in the database). People search "Gurgaon", so the URL and text say Gurgaon.
+// The existing city page is /unlimited-food-and-drinks-packages-gurgaon/ ("-gurugram" redirects to it).
+export const GURGAON_CORPORATE_PATH = "/corporate-party-places-gurgaon/";
+export const GURGAON_CORPORATE_LABEL = "Corporate party places in Gurgaon";
 // [page path, link label, city landing page that links to it]
 export const CORPORATE_PAGES = [
   [NOIDA_CORPORATE_PATH, NOIDA_CORPORATE_LABEL, "/unlimited-food-and-drinks-packages-noida/"],
   [DELHI_CORPORATE_PATH, DELHI_CORPORATE_LABEL, "/unlimited-food-and-drinks-packages-delhi/"],
+  [GURGAON_CORPORATE_PATH, GURGAON_CORPORATE_LABEL, "/unlimited-food-and-drinks-packages-gurgaon/"],
 ];
 export const OFFICE_PAGE_PATH = "/office-party-packages-delhi-ncr/";
