@@ -973,7 +973,7 @@ function guidePage() {
   ];
   let body = head({ title, desc, path, jsonld });
   body += `<main>
-<nav class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › Guides › ${esc(h1)}</nav>
+<nav class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › ${esc(h1)}</nav>
 <h1>${esc(h1)}</h1>
 <div class="intro"><p>An unlimited food and drinks package is one fixed price per person that lets your group eat and drink as much as they like from an agreed menu for a set time, usually about three hours. What is on the menu, how long it lasts and what costs extra changes from venue to venue, so check those four things before you book.</p></div>
 <div class="cta"><a class="btn gold" href="${esc(waLink(waText))}">Book on WhatsApp ${WHATSAPP_LABEL}</a><a class="btn ghost" href="/venues/">See all venues</a></div>

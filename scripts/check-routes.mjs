@@ -152,6 +152,10 @@ for (const p of [...real].sort()) {
     need(blocks.length === 2, "needs exactly 2 JSON-LD blocks (BreadcrumbList, FAQPage)");
     for (const b of blocks) { try { JSON.parse(b); } catch { problems.push(`guide page ${GUIDE_PATH}: JSON-LD does not parse`); } }
     need((h.match(/"@type":"Question"/g) || []).length === 7, "FAQ must have 7 questions");
+    // the visible breadcrumb must match the BreadcrumbList JSON-LD: Home > the page's own title (2 items)
+    const crumb = ((h.match(/<nav class="muted"[^>]*>([\s\S]*?)<\/nav>/) || [])[1] || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
+    const ld = blocks.map((b) => { try { return JSON.parse(b); } catch { return null; } }).find((j) => j && j["@type"] === "BreadcrumbList");
+    need(ld && ld.itemListElement.length === 2 && crumb === `Home › ${ld.itemListElement[1].name}`, `visible breadcrumb "${crumb}" does not match the BreadcrumbList JSON-LD`);
     need(!/banquet/i.test(h), "must not contain the word banquet");
     for (const c of LANDING_LINKS.slice(0, 3).map(([x]) => x)) need(read(c).includes(`href="${GUIDE_PATH}"`), `city page ${c} does not link to it`);
     need(venuesIndex.includes(`href="${GUIDE_PATH}"`), "shared footer (seen on /venues/) does not link to it");
