@@ -5,7 +5,7 @@
 //   public/sitemap.xml, public/robots.txt
 // Vite copies public/ into dist/ as-is. If Supabase can't be reached, the last generated files are kept and the build goes on.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
-import { LANDING_LINKS } from "../src/seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH, GUIDE_LINK_LABEL } from "../src/seoLinks.js";
 import { staticFooterHtml } from "../src/siteFooter.js";
 import { AREA_LINKS } from "../src/areaLinks.js";
 import { ga4HeadHtml } from "../src/ga4.js";
@@ -606,6 +606,9 @@ const POLICY_LASTMOD = {
   contact: "2026-11-05", // text unchanged since launch
 };
 
+// Date the guide page text last changed. Update it whenever the text in guidePage() changes.
+const GUIDE_LASTMOD = "2026-12-29";
+
 function sitemap(entries, areaPages = []) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
@@ -613,6 +616,7 @@ function sitemap(entries, areaPages = []) {
     [`${SITE}/venues/`, "daily", "0.9", today],
     ...LANDING_LINKS.map(([h]) => [`${SITE}${h}`, "daily", "0.9", today]),
     ...areaPages.map((a) => [`${SITE}${a.def.path}`, "daily", "0.9", today]),
+    [`${SITE}${GUIDE_PATH}`, "monthly", "0.8", GUIDE_LASTMOD],
     ...entries.map((e) => [`${SITE}/venues/${e.slug}/`, "weekly", "0.8", (e.v.updated_at || "").slice(0, 10) || today]),
     [`${SITE}/about`, "monthly", "0.5", POLICY_LASTMOD.about],
     [`${SITE}/terms`, "yearly", "0.3", POLICY_LASTMOD.terms],
@@ -916,7 +920,113 @@ ${rows
 ${areaPages.filter((a) => a.def.cityLanding === path).length ? `<h2>Party places by area</h2>
 <ul class="chips">${areaPages.filter((a) => a.def.cityLanding === path).map((a) => `<li><a href="${a.def.path}">${esc(a.def.linkLabel)}</a></li>`).join("")}</ul>
 ` : ""}<h2>Related searches</h2>
-<ul class="chips">${LANDING_LINKS.filter(([h]) => h !== path).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}<li><a href="/venues/">All venues</a></li></ul>
+<ul class="chips">${LANDING_LINKS.filter(([h]) => h !== path).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}${LANDING_LINKS.slice(0, 3).some(([h]) => h === path) ? `<li><a href="${GUIDE_PATH}">${esc(GUIDE_LINK_LABEL)}</a></li>` : ""}<li><a href="/venues/">All venues</a></li></ul>
+</main>
+`;
+  return body + footer;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Guide page: what an unlimited food and drinks package includes. Plain explanatory text (no live prices or venue data), so it
+// has no database input. Same head, header, footer and WhatsApp link as the landing pages.
+
+const GUIDE = {
+  path: GUIDE_PATH,
+  title: "What Does an Unlimited Food & Drinks Package Include? | PAXO",
+  desc: "What an unlimited food and drinks package includes, how long it lasts, what costs extra and how to compare packages for groups in Delhi NCR.",
+  h1: "What Does an Unlimited Food and Drinks Package Include?",
+  // [question, plain-text answer (also used in the FAQPage JSON-LD), same answer as HTML for the page]
+  faq: [
+    ["Is it really unlimited?", "Yes, within the package menu and the time slot. Items outside the menu or the drinks tier cost extra."],
+    ["How long does the package last?", "Most run for about three hours. The exact time is on each package page."],
+    ["Is food included in the drinks packages?", "That depends on the package. PAXO lists what each one includes, so check the inclusions before you book."],
+    ["What is the minimum group size?", "Often 20 guests, but it differs by venue. Ask for the minimum when you enquire."],
+    ["Are taxes included in the price?", "Some packages include them and some add them at the bill. The package page says which."],
+    ["Are there non-alcoholic options?", "Yes. See the non-alcoholic party packages for groups that do not want alcohol.", `Yes. See the <a href="/non-alcoholic-party-packages-delhi-ncr/">non-alcoholic party packages</a> for groups that do not want alcohol.`],
+    ["How do I pay?", "You pay a small advance online to confirm your booking and the balance at the venue."],
+  ],
+};
+
+function guidePage() {
+  const { path, title, desc, h1, faq } = GUIDE;
+  const waText = "Hi PAXO, I'd like help choosing an unlimited food and drinks package. Date: , Guests: ";
+  const jsonld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Guides" },
+        { "@type": "ListItem", position: 3, name: h1, item: `${SITE}${path}` },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ];
+  let body = head({ title, desc, path, jsonld });
+  body += `<main>
+<nav class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › Guides › ${esc(h1)}</nav>
+<h1>${esc(h1)}</h1>
+<div class="intro"><p>An unlimited food and drinks package is one fixed price per person that lets your group eat and drink as much as they like from an agreed menu for a set time, usually about three hours. What is on the menu, how long it lasts and what costs extra changes from venue to venue, so check those four things before you book.</p></div>
+<div class="cta"><a class="btn gold" href="${esc(waLink(waText))}">Book on WhatsApp ${WHATSAPP_LABEL}</a><a class="btn ghost" href="/venues/">See all venues</a></div>
+
+<h2>What an unlimited food and drinks package is</h2>
+<div class="intro">
+<p>Instead of ordering item by item and splitting a long bill, your group pays one price for each guest. The venue then serves food and drinks from a fixed menu during your time slot.</p>
+<p>These packages are popular for <a href="/birthday-party-packages-delhi-ncr/">birthdays</a>, farewells, <a href="/office-party-packages-delhi-ncr/">office parties</a>, reunions and kitty parties, because the cost is known before the party starts. On PAXO, packages for groups of 20 or more start from about ₹1,000 per person at restaurants, bars, lounges and cafes across <a href="/unlimited-food-and-drinks-packages-delhi/">Delhi</a>, <a href="/unlimited-food-and-drinks-packages-gurgaon/">Gurugram</a> and <a href="/unlimited-food-and-drinks-packages-noida/">Noida</a>. The price per person and what it covers are shown up front.</p>
+</div>
+
+<h2>What is usually included</h2>
+<div class="intro"><p>The package page for each venue lists its own inclusions. Most packages cover these four things:</p></div>
+<ul>
+<li><strong>Food:</strong> starters and a main course from a set menu, often with vegetarian and non-vegetarian options. Some packages add desserts.</li>
+<li><strong>Soft drinks and mocktails:</strong> every package has these, and the non-alcoholic packages are built around them.</li>
+<li><strong>Alcoholic drinks (alcohol packages only):</strong> beer, wine, cocktails and spirits from a stated tier. Standard tiers use Indian-made foreign liquor, and premium tiers name imported brands.</li>
+<li><strong>A time slot and your table:</strong> most packages run for about three hours, with seating kept for your group during that time.</li>
+</ul>
+<div class="intro"><p>Alcohol is served only to guests of legal drinking age in that state, and each venue's house rules apply.</p>
+<p>To compare the alcohol tiers, see the <a href="/unlimited-drinks-packages-delhi-ncr/">unlimited drinks packages</a> and the <a href="/premium-liquor-packages-delhi-ncr/">premium liquor packages</a>.</p></div>
+
+<h2>What is usually not included, and how the time limit works</h2>
+<div class="intro"><p>"Unlimited" means unlimited within the menu and the time slot. It does not mean everything the venue sells. Items that usually cost extra include:</p></div>
+<ul>
+<li>Drinks outside the package tier, such as premium bottles</li>
+<li>Anything not on the package menu, such as hookah, a cake brought from outside or a special request</li>
+<li>Extra time beyond your slot</li>
+<li>Taxes, if the package price is shown as "plus taxes"</li>
+</ul>
+<div class="intro"><p>Ask whether the time counts from the start of your slot or from when your group is seated. Some venues also stop taking new orders a little before the slot ends, so ask for the last order time when you book.</p></div>
+
+<h2>Taxes, group size and how to compare packages</h2>
+<div class="intro">
+<p>Two packages with the same price per person can cost very different amounts. Some prices already include taxes, and others add food GST and the state's tax on alcohol at the bill. Delhi, Gurugram and Noida treat alcohol tax differently, so check whether a price says "including taxes" or "plus taxes" before you compare.</p>
+<p>Most venues ask for a minimum group, often 20 guests, though some accept smaller groups. Ask for the minimum when you enquire.</p>
+<p>Before you choose, compare these points for each package:</p>
+</div>
+<ol>
+<li>The price per person, and whether taxes are included</li>
+<li>The length of the time slot and the last order time</li>
+<li>The food menu, including vegetarian and non-vegetarian options</li>
+<li>The drinks tier, and the brands if it is a premium package</li>
+<li>The minimum group size</li>
+<li>The advance you pay and the cancellation rules</li>
+<li>What costs extra</li>
+</ol>
+
+<h2>How to book on PAXO</h2>
+<ol>
+<li>Choose a venue and a package. Each shows its price per person and what it includes.</li>
+<li>Send one booking request with your date, time and group size, or message us on WhatsApp at <a href="${esc(waLink(waText))}">${WHATSAPP_LABEL}</a>.</li>
+<li>Pay a small advance online to confirm. You pay the balance at the venue.</li>
+</ol>
+<p><a href="/venues/">See all packages</a></p>
+<div class="intro"><p>For office parties, PAXO offers venue packages and helps you choose the venue, date and group size over a call or WhatsApp.</p></div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">${faq.map(([q, a, html]) => `<h3>${esc(q)}</h3><p>${html || esc(a)}</p>`).join("\n")}</div>
 </main>
 `;
   return body + footer;
@@ -1278,6 +1388,8 @@ ${areaLinks.map(([h, l]) => `  [${JSON.stringify(h)}, ${JSON.stringify(l)}],
     mkdirSync(`public${def.path}`, { recursive: true });
     writeFileSync(`public${def.path}index.html`, landingPage(def, entries, areaPages));
   }
+  mkdirSync(`public${GUIDE_PATH}`, { recursive: true });
+  writeFileSync(`public${GUIDE_PATH}index.html`, guidePage());
   for (const a of areaPages) {
     mkdirSync(`public${a.def.path}`, { recursive: true });
     writeFileSync(`public${a.def.path}index.html`, a.render(areaPages));
