@@ -8,7 +8,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { AREA_LINKS } from "../src/areaLinks.js";
-import { LANDING_LINKS, GUIDE_PATH, NOIDA_CORPORATE_PATH } from "../src/seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH, NOIDA_CORPORATE_PATH, DELHI_CORPORATE_PATH, OFFICE_PAGE_PATH } from "../src/seoLinks.js";
 
 const DIST = "dist";
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
@@ -158,31 +158,35 @@ for (const p of [...real].sort()) {
   }
 }
 
-// 3d. Noida corporate page: a real page, in the sitemap, with valid schema, linked from the Noida city page and the Delhi NCR corporate page,
-// showing no venue count (only the "Packages (N)" heading may show a count) and no "banquet".
-{
-  const p = NOIDA_CORPORATE_PATH;
+// 3d. Corporate city pages (Noida, Delhi): a real page, in the sitemap, with valid schema, linked from the city page, the Delhi NCR corporate
+// page and each other, showing no venue count (only the "Packages (N)" heading may show a count), no "banquet", and no venue of another city.
+for (const cfg of [
+  { name: "Noida", p: NOIDA_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-noida/", other: DELHI_CORPORATE_PATH, notCity: ["delhi", "gurugram", "gurgaon"], banned: [] },
+  { name: "Delhi", p: DELHI_CORPORATE_PATH, city: "/unlimited-food-and-drinks-packages-delhi/", other: NOIDA_CORPORATE_PATH, notCity: ["noida", "gurugram", "gurgaon"], banned: [[/three hours/i, 'the text "three hours"'], [/20 or more/i, 'the text "20 or more"']] },
+]) {
+  const { p } = cfg;
   const h = read(p);
-  const need = (ok, what) => ok || problems.push(`Noida corporate page ${p}: ${what}`);
+  const need = (ok, what) => ok || problems.push(`${cfg.name} corporate page ${p}: ${what}`);
   need(h, "page file is missing");
-  if (h) {
-    add(p);
-    const main = (h.match(/<main>([\s\S]*?)<\/main>/) || [])[1] || "";
-    need(sm.includes(`<loc>https://www.mypaxo.in${p}</loc>`), "not in sitemap.xml");
-    need(h.includes(`<link rel="canonical" href="https://www.mypaxo.in${p}" />`), "canonical tag missing or wrong");
-    need(h.includes('<meta name="robots" content="index, follow, max-image-preview:large" />'), "robots meta missing or wrong");
-    need((h.match(/<h1>/g) || []).length === 1, "must have exactly one h1");
-    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-    need(blocks.length === 2, "needs exactly 2 JSON-LD blocks (BreadcrumbList, FAQPage)");
-    for (const b of blocks) { try { JSON.parse(b); } catch { problems.push(`Noida corporate page ${p}: JSON-LD does not parse`); } }
-    need((h.match(/"@type":"Question"/g) || []).length === 6, "FAQ must have 6 questions");
-    need((h.match(/"@type":"ListItem"/g) || []).length === 2, "breadcrumb must have 2 items");
-    need(/<h2>Packages \(\d+\)<\/h2>/.test(main), 'missing the "Packages (N)" heading');
-    need(!/banquet/i.test(h), "must not contain the word banquet");
-    need(!/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(live\s+|noida\s+)?(venues?|restaurants?|clubs?)\b/i.test(main.replace(/<[^>]+>/g, " ")), "must not show a count of venues");
-    for (const l of ["/unlimited-food-and-drinks-packages-noida/", "/office-party-packages-delhi-ncr/", "/unlimited-drinks-packages-delhi-ncr/", "/non-alcoholic-party-packages-delhi-ncr/", GUIDE_PATH, "/refund", "/venues/"]) need(main.includes(`href="${l}"`), `missing link to ${l}`);
-    for (const c of ["/unlimited-food-and-drinks-packages-noida/", "/office-party-packages-delhi-ncr/"]) need(read(c).includes(`href="${p}"`), `${c} does not link to it`);
-  }
+  if (!h) continue;
+  add(p);
+  const main = (h.match(/<main>([\s\S]*?)<\/main>/) || [])[1] || "";
+  need(sm.includes(`<loc>https://www.mypaxo.in${p}</loc>`), "not in sitemap.xml");
+  need(h.includes(`<link rel="canonical" href="https://www.mypaxo.in${p}" />`), "canonical tag missing or wrong");
+  need(h.includes('<meta name="robots" content="index, follow, max-image-preview:large" />'), "robots meta missing or wrong");
+  need((h.match(/<h1>/g) || []).length === 1, "must have exactly one h1");
+  const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  need(blocks.length === 2, "needs exactly 2 JSON-LD blocks (BreadcrumbList, FAQPage)");
+  for (const b of blocks) { try { JSON.parse(b); } catch { problems.push(`${cfg.name} corporate page ${p}: JSON-LD does not parse`); } }
+  need((h.match(/"@type":"Question"/g) || []).length === 6, "FAQ must have 6 questions");
+  need((h.match(/"@type":"ListItem"/g) || []).length === 2, "breadcrumb must have 2 items");
+  need(/<h2>Packages \(\d+\)<\/h2>/.test(main), 'missing the "Packages (N)" heading');
+  need(!/banquet/i.test(h), "must not contain the word banquet");
+  for (const [re, what] of cfg.banned) need(!re.test(main.replace(/<[^>]+>/g, " ")), `must not contain ${what}`);
+  need(!/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(live\s+|noida\s+|delhi\s+)?(venues?|restaurants?|clubs?|bars?|lounges?|cafes?)\b/i.test(main.replace(/<table[\s\S]*?<\/table>/g, " ").replace(/<[^>]+>/g, " ")), "must not show a count of venues (table excluded: its cells run together)");
+  for (const c of cfg.notCity) need(!new RegExp(`/venues/[a-z0-9-]*-${c}/`).test(main), `links to a ${c} venue`);
+  for (const l of [cfg.city, cfg.other, OFFICE_PAGE_PATH, "/unlimited-drinks-packages-delhi-ncr/", "/non-alcoholic-party-packages-delhi-ncr/", GUIDE_PATH, "/refund", "/venues/"]) need(main.includes(`href="${l}"`), `missing link to ${l}`);
+  for (const c of [cfg.city, OFFICE_PAGE_PATH, cfg.other]) need(read(c).includes(`href="${p}"`), `${c} does not link to it`);
 }
 
 // 4. things that must be 404
