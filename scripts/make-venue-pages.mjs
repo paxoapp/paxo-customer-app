@@ -956,8 +956,7 @@ function guidePage() {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
-        { "@type": "ListItem", position: 2, name: "Guides" },
-        { "@type": "ListItem", position: 3, name: h1, item: `${SITE}${path}` },
+        { "@type": "ListItem", position: 2, name: h1, item: `${SITE}${path}` },
       ],
     },
     {
