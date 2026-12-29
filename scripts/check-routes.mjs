@@ -8,7 +8,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { AREA_LINKS } from "../src/areaLinks.js";
-import { LANDING_LINKS } from "../src/seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH } from "../src/seoLinks.js";
 
 const DIST = "dist";
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
@@ -136,6 +136,26 @@ for (const p of areaPaths) {
 for (const p of [...real].sort()) {
   const r = resolve(p);
   if (r.status === 404) problems.push(`REAL route would 404: ${p}`);
+}
+
+// 3c. the package guide: a real page, in the sitemap, linked from the three city pages and the shared footer, with parseable JSON-LD.
+{
+  const h = read(GUIDE_PATH);
+  const need = (ok, what) => ok || problems.push(`guide page ${GUIDE_PATH}: ${what}`);
+  need(h, "page file is missing");
+  if (h) {
+    add(GUIDE_PATH);
+    need(sm.includes(`<loc>https://www.mypaxo.in${GUIDE_PATH}</loc>`), "not in sitemap.xml");
+    need(h.includes(`<link rel="canonical" href="https://www.mypaxo.in${GUIDE_PATH}" />`), "canonical tag missing or wrong");
+    need((h.match(/<h1>/g) || []).length === 1, "must have exactly one h1");
+    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    need(blocks.length === 2, "needs exactly 2 JSON-LD blocks (BreadcrumbList, FAQPage)");
+    for (const b of blocks) { try { JSON.parse(b); } catch { problems.push(`guide page ${GUIDE_PATH}: JSON-LD does not parse`); } }
+    need((h.match(/"@type":"Question"/g) || []).length === 7, "FAQ must have 7 questions");
+    need(!/banquet/i.test(h), "must not contain the word banquet");
+    for (const c of LANDING_LINKS.slice(0, 3).map(([x]) => x)) need(read(c).includes(`href="${GUIDE_PATH}"`), `city page ${c} does not link to it`);
+    need(venuesIndex.includes(`href="${GUIDE_PATH}"`), "shared footer (seen on /venues/) does not link to it");
+  }
 }
 
 // 4. things that must be 404

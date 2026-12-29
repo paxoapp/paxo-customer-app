@@ -10,3 +10,8 @@ export const LANDING_LINKS = [
   ["/birthday-party-packages-delhi-ncr/", "Birthday party places"],
   ["/office-party-packages-delhi-ncr/", "Corporate party venues"],
 ];
+
+// Guide pages (not search landing pages, so they stay out of LANDING_LINKS): [path, link label].
+// The guide is in the shared footer and in the "Related searches" block on the three city pages.
+export const GUIDE_PATH = "/unlimited-food-and-drinks-package-guide/";
+export const GUIDE_LINK_LABEL = "What does an unlimited package include?";

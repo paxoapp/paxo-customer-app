@@ -1,6 +1,6 @@
 // Footer content shared by the React app (src/App.jsx) and the prebuilt pages (scripts/make-about.mjs, scripts/make-venue-pages.mjs),
 // so every footer has the same groups, labels and addresses. Pure data: safe to import from the build scripts.
-import { LANDING_LINKS } from "./seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH } from "./seoLinks.js";
 import { AREA_LINKS } from "./areaLinks.js";
 import { LEGAL_PAGES } from "./legalCopy.js";
 
@@ -40,7 +40,7 @@ export const buildFooterGroups = (areaLinks = AREA_LINKS) => [
       ...areaLinks.map(([href, label]) => ({ href, label })),
     ],
   },
-  { title: "Packages", links: LANDING_LINKS.slice(3).map(([href, label]) => ({ href, label })) },
+  { title: "Packages", links: [...LANDING_LINKS.slice(3).map(([href, label]) => ({ href, label })), { href: GUIDE_PATH, label: "Package guide" }] },
   {
     title: "Company",
     links: [
