@@ -5,7 +5,8 @@
 //   public/sitemap.xml, public/robots.txt
 // Vite copies public/ into dist/ as-is. If Supabase can't be reached, the last generated files are kept and the build goes on.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
-import { LANDING_LINKS, GUIDE_PATH, GUIDE_LINK_LABEL } from "../src/seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH, GUIDE_LINK_LABEL, NOIDA_CORPORATE_PATH, NOIDA_CORPORATE_LABEL } from "../src/seoLinks.js";
+import { LEGAL_PAGES } from "../src/legalCopy.js";
 import { staticFooterHtml } from "../src/siteFooter.js";
 import { AREA_LINKS } from "../src/areaLinks.js";
 import { ga4HeadHtml } from "../src/ga4.js";
@@ -609,7 +610,7 @@ const POLICY_LASTMOD = {
 // Date the guide page text last changed. Update it whenever the text in guidePage() changes.
 const GUIDE_LASTMOD = "2026-12-29";
 
-function sitemap(entries, areaPages = []) {
+function sitemap(entries, areaPages = [], hasNoidaCorporate = false) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     [`${SITE}/`, "weekly", "1.0", today],
@@ -617,6 +618,7 @@ function sitemap(entries, areaPages = []) {
     ...LANDING_LINKS.map(([h]) => [`${SITE}${h}`, "daily", "0.9", today]),
     ...areaPages.map((a) => [`${SITE}${a.def.path}`, "daily", "0.9", today]),
     [`${SITE}${GUIDE_PATH}`, "monthly", "0.8", GUIDE_LASTMOD],
+    ...(hasNoidaCorporate ? [[`${SITE}${NOIDA_CORPORATE_PATH}`, "weekly", "0.8", NOIDA_CORP_LASTMOD]] : []),
     ...entries.map((e) => [`${SITE}/venues/${e.slug}/`, "weekly", "0.8", (e.v.updated_at || "").slice(0, 10) || today]),
     [`${SITE}/about`, "monthly", "0.5", POLICY_LASTMOD.about],
     [`${SITE}/terms`, "yearly", "0.3", POLICY_LASTMOD.terms],
@@ -920,7 +922,7 @@ ${rows
 ${areaPages.filter((a) => a.def.cityLanding === path).length ? `<h2>Party places by area</h2>
 <ul class="chips">${areaPages.filter((a) => a.def.cityLanding === path).map((a) => `<li><a href="${a.def.path}">${esc(a.def.linkLabel)}</a></li>`).join("")}</ul>
 ` : ""}<h2>Related searches</h2>
-<ul class="chips">${LANDING_LINKS.filter(([h]) => h !== path).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}${LANDING_LINKS.slice(0, 3).some(([h]) => h === path) ? `<li><a href="${GUIDE_PATH}">${esc(GUIDE_LINK_LABEL)}</a></li>` : ""}<li><a href="/venues/">All venues</a></li></ul>
+<ul class="chips">${LANDING_LINKS.filter(([h]) => h !== path).map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}${LANDING_LINKS.slice(0, 3).some(([h]) => h === path) ? `<li><a href="${GUIDE_PATH}">${esc(GUIDE_LINK_LABEL)}</a></li>` : ""}${path === "/unlimited-food-and-drinks-packages-noida/" || path === "/office-party-packages-delhi-ncr/" ? `<li><a href="${NOIDA_CORPORATE_PATH}">${esc(NOIDA_CORPORATE_LABEL)}</a></li>` : ""}<li><a href="/venues/">All venues</a></li></ul>
 </main>
 `;
   return body + footer;
@@ -1026,6 +1028,165 @@ function guidePage() {
 
 <h2>Frequently asked questions</h2>
 <div class="faq">${faq.map(([q, a, html]) => `<h3>${esc(q)}</h3><p>${html || esc(a)}</p>`).join("\n")}</div>
+</main>
+`;
+  return body + footer;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Corporate party places in Noida. Everything that depends on data (packages, prices, venue names, areas, types, time slot,
+// minimum guests, links) is read from the live Noida venues at build time. Only the "Packages (N)" heading shows a count.
+
+const NOIDA_CORP_LASTMOD = "2026-12-29"; // date the text in corporatePageNoida() last changed; update when the wording changes
+const NOIDA_CITY_LANDING = "/unlimited-food-and-drinks-packages-noida/";
+const NUMBER_WORDS = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight" };
+const typeNoun = (v) => String(v.venue_type || "venue").split("/")[0].trim().toLowerCase();
+const typePlural = (t) => (t.endsWith("s") ? t : `${t}s`);
+
+function corporatePageNoida(entries, areaPages = []) {
+  const path = NOIDA_CORPORATE_PATH;
+  const h1 = "Corporate Party Places in Noida for Team Parties";
+  const title = "Corporate Party Places in Noida | Team Party Packages | PAXO";
+  const desc = "Corporate and team party places in Noida with price per person, drinks and non-alcoholic options. Compare packages and book on WhatsApp.";
+  const noida = entries.filter((e) => e.v.city === "Noida");
+  const rows = noida
+    .flatMap((e) => e.v.venue_packages.map((p) => ({ e, p, price: effectivePrice(p) })))
+    .sort((a, b) => a.price - b.price || a.e.v.name.localeCompare(b.e.v.name) || a.p.name.localeCompare(b.p.name));
+  if (!rows.length) return null; // nothing live in Noida: do not publish an empty page
+
+  const from = inr(Math.min(...rows.map((r) => r.price)));
+  const uniq = (xs) => [...new Set(xs)];
+  const slots = uniq(rows.map((r) => Number(r.p.duration_hours) || 0));
+  const mins = uniq(rows.map((r) => Number(r.p.min_headcount) || 0));
+  const slotWord = slots.length === 1 && slots[0] ? NUMBER_WORDS[slots[0]] || String(slots[0]) : null;
+  const minGuests = mins.length === 1 && mins[0] ? mins[0] : null;
+  const hasDrinks = rows.some((r) => r.p.includes_alcohol);
+  const hasNonAlc = rows.some((r) => !r.p.includes_alcohol);
+
+  // Venue types, most common first: "restaurants and clubs".
+  const typeCount = new Map();
+  for (const e of noida) typeCount.set(typeNoun(e.v), (typeCount.get(typeNoun(e.v)) || 0) + 1);
+  const types = joinList([...typeCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => typePlural(t)));
+
+  const waText = "Hi PAXO, I'd like to book a corporate party in Noida. Date: , Guests: ";
+  const wa = waLink(waText);
+  const vLink = (e) => `<a href="/venues/${e.slug}/">${esc(e.v.name)}</a>`;
+
+  // "Where to hold a corporate party in Noida": one block per area, areas with most venues first.
+  const byArea = new Map();
+  for (const e of noida) {
+    const a = (e.v.area || "").trim();
+    if (a) byArea.set(a, [...(byArea.get(a) || []), e]);
+  }
+  const maxCap = Math.max(...noida.map((e) => Number(e.v.guest_capacity) || 0));
+  const kinds = (e) => ({ drinks: e.v.venue_packages.some((p) => p.includes_alcohol), nonAlc: e.v.venue_packages.some((p) => !p.includes_alcohol) });
+  const areaBlocks = [...byArea.entries()]
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([area, list]) => {
+      const names = joinList(list.map(vLink));
+      const sameType = uniq(list.map((e) => typeNoun(e.v))).length === 1;
+      const lead = list.length === 1
+        ? `${names} is ${aOrAn(typeNoun(list[0].v))} ${typeNoun(list[0].v)} in ${esc(area)}${Number(list[0].v.guest_capacity) >= maxCap ? " with room for larger teams" : ""}.`
+        : sameType
+          ? `${names} are ${typePlural(typeNoun(list[0].v))} in ${esc(area)}.`
+          : `${list.map((e) => `${vLink(e)} is ${aOrAn(typeNoun(e.v))} ${typeNoun(e.v)}`).join(", ")} in ${esc(area)}.`;
+      const k = list.map(kinds);
+      const all = (f) => k.every(f);
+      let pk = "";
+      if (all((x) => x.drinks && x.nonAlc)) pk = list.length === 1 ? " It also has both drinks and non-alcoholic packages." : ` ${list.length === 2 ? "Both" : "All"} have packages with drinks and non-alcoholic packages, so a team can choose either.`;
+      else pk = ` ${list.map((e, i) => `${e.v.name} has ${[k[i].drinks && "drinks", k[i].nonAlc && "non-alcoholic"].filter(Boolean).join(" and ")} packages`).join(". ")}.`;
+      const ap = areaPages.find((a) => a.def.city === "Noida" && a.def.areaRe.test(area));
+      const more = ap ? ` See all <a href="${ap.def.path}">${esc(area)} Noida packages</a>.` : "";
+      return `<h3>${esc(area)}</h3>\n<p>${lead}${pk}${more}</p>`;
+    })
+    .join("\n");
+
+  const faq = [
+    ["How do I choose a place for a corporate party in Noida?", "The right place depends on your group size, budget and whether your team wants drinks. Compare the packages on this page by price per person, time slot and menu. If you want a suggestion, message us on WhatsApp with your date and group size."],
+    [`Is there space for a corporate party of ${minGuests || "20"} or more people in Noida?`, `Yes. The packages here are for groups of ${minGuests || "20"} or more. The venue's capacity differs, so share your date and group size and we will suggest a venue.`],
+    ["How much does a corporate party cost per person in Noida?", `Packages start from ${from} per person. The price depends on the venue, the food and whether the package includes drinks. Check whether taxes are included on each package.`],
+    ["Are there non-alcoholic packages for a team party?",
+      hasNonAlc ? "Yes. Noida venues here have non-alcoholic packages, so every colleague can join. See the non-alcoholic party packages." : "The Drinks column in the table shows what each package includes. See the non-alcoholic party packages for other options.",
+      (hasNonAlc ? "Yes. Noida venues here have non-alcoholic packages, so every colleague can join. See the " : "The Drinks column in the table shows what each package includes. See the ") + `<a href="/non-alcoholic-party-packages-delhi-ncr/">non-alcoholic party packages</a>` + (hasNonAlc ? "." : " for other options.")],
+    ["Can PAXO help us choose the venue?", "Yes. Tell us your date and group size on WhatsApp or by call, and we will help you choose the venue."],
+    ["How do I pay?", "You pay a small advance online to confirm the booking and the balance at the venue."],
+  ];
+  const jsonld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: h1, item: `${SITE}${path}` },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ];
+
+  const related = [
+    [NOIDA_CITY_LANDING, "Party places in Noida"],
+    ["/office-party-packages-delhi-ncr/", "Corporate party venues"],
+    ["/unlimited-drinks-packages-delhi-ncr/", "Unlimited drinks packages"],
+    ["/non-alcoholic-party-packages-delhi-ncr/", "Non-alcoholic party packages"],
+    ...areaPages.filter((a) => a.def.city === "Noida").map((a) => [a.def.path, a.def.linkLabel]),
+    [GUIDE_PATH, GUIDE_LINK_LABEL],
+    ["/venues/", "All venues"],
+  ];
+
+  let body = head({ title, desc, path, jsonld });
+  body += `<main>
+<nav class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › ${esc(h1)}</nav>
+<h1>${esc(h1)}</h1>
+<p class="lead">Starting from ${from} per person</p>
+<div class="intro">
+<p>Looking for a space for a corporate party in Noida? PAXO lists ${types} in Noida where your team can book an unlimited food and drinks package at one price per person. Packages start from ${from} per person.${slotWord && minGuests ? ` Each runs for about ${slotWord} hours for groups of ${minGuests} or more.` : " Each package shows its time slot and minimum group size."}</p>
+<p>These packages suit team parties, farewells, year-end parties and client dinners. You see the price per person and what is included before you ask for a booking.</p>
+</div>
+<div class="cta"><a class="btn gold" href="${esc(wa)}">Book on WhatsApp ${WHATSAPP_LABEL}</a><a class="btn ghost" href="/venues/">See all venues</a></div>
+<h2>Packages (${rows.length})</h2>
+<div class="tbl"><table class="pk">
+<thead><tr><th>Venue</th><th>Area</th><th>Package</th><th>Price / person</th><th>Drinks</th><th>Time slot</th><th>Min guests</th></tr></thead>
+<tbody>
+${rows
+  .map(({ e, p, price }) => {
+    const pct = Number(p.discount_percent || 0);
+    return `<tr><td>${vLink(e)}</td><td>${esc(e.v.area || "")}</td><td><a href="/venues/${e.slug}/#pkg-${slugify(p.name)}">${esc(p.name)}</a></td><td class="pr">${inr(price)}${pct > 0 ? `<s>${inr(p.price_per_head)} (${esc(pct)}% off)</s>` : ""}</td><td>${p.includes_alcohol ? "Drinks included" : "Non-alcoholic"}</td><td>${esc(hours(p.duration_hours) || "As per venue")}</td><td>${p.min_headcount ? esc(p.min_headcount) : "—"}</td></tr>`;
+  })
+  .join("\n")}
+</tbody></table></div>
+
+<h2>Where to hold a corporate party in Noida</h2>
+${areaBlocks}
+<p>For other areas of Noida, or if you want help choosing, <a href="${esc(wa)}">message us on WhatsApp</a> and we will suggest a venue for your date and group size.</p>
+
+<h2>What to compare for a team party in Noida</h2>
+<p>When you shortlist a place for a team party, compare these points for each package:</p>
+<ol>
+<li><strong>Price per person</strong>, and whether taxes are included</li>
+<li><strong>Time slot:</strong> ${slotWord ? `the packages here run for about ${slotWord} hours` : "each package shows its time slot"}</li>
+<li><strong>Drinks or non-alcoholic:</strong> pick a package that suits everyone on the team</li>
+<li><strong>Group size:</strong> ${minGuests ? `the minimum is ${minGuests} guests, and the venue's capacity matters for larger teams` : "each package shows its minimum, and the venue's capacity matters for larger teams"}</li>
+<li><strong>Food menu:</strong> check the vegetarian and non-vegetarian options</li>
+<li><strong>Advance and cancellation:</strong> see the <a href="${LEGAL_PAGES.refund.path}">refund policy</a></li>
+</ol>
+<p>For a longer explanation, read <a href="${GUIDE_PATH}">what an unlimited food and drinks package includes</a>.</p>
+
+<h2>How to book a corporate party in Noida</h2>
+<ol>
+<li>Choose a package from the table on this page. Each shows its price per person and what it includes.</li>
+<li>Send one request with your date, time and group size, or message us on WhatsApp at <a href="${esc(wa)}">${WHATSAPP_LABEL}</a>.</li>
+<li>Pay a small advance online to confirm. You pay the balance at the venue.</li>
+</ol>
+<p>If you are not sure which venue suits your team, PAXO helps you choose the venue, date and group size over a call or WhatsApp.</p>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">${faq.map(([q, a, html]) => `<h3>${esc(q)}</h3><p>${html || esc(a)}</p>`).join("\n")}</div>
+<h2>Related searches</h2>
+<ul class="chips">${related.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul>
 </main>
 `;
   return body + footer;
@@ -1387,6 +1548,11 @@ ${areaLinks.map(([h, l]) => `  [${JSON.stringify(h)}, ${JSON.stringify(l)}],
     mkdirSync(`public${def.path}`, { recursive: true });
     writeFileSync(`public${def.path}index.html`, landingPage(def, entries, areaPages));
   }
+  const noidaCorp = corporatePageNoida(entries, areaPages);
+  if (noidaCorp) {
+    mkdirSync(`public${NOIDA_CORPORATE_PATH}`, { recursive: true });
+    writeFileSync(`public${NOIDA_CORPORATE_PATH}index.html`, noidaCorp);
+  } else rmSync(`public${NOIDA_CORPORATE_PATH}`, { recursive: true, force: true });
   mkdirSync(`public${GUIDE_PATH}`, { recursive: true });
   writeFileSync(`public${GUIDE_PATH}index.html`, guidePage());
   for (const a of areaPages) {
@@ -1396,7 +1562,7 @@ ${areaLinks.map(([h, l]) => `  [${JSON.stringify(h)}, ${JSON.stringify(l)}],
   console.log(`make-venue-pages: wrote ${areaPages.length} area pages: ${areaPages.map((a) => a.def.path).join(", ") || "none"}`);
   console.log(`make-venue-pages: wrote ${LANDINGS.length} landing pages`);
   writeFileSync("public/404.html", notFoundPage());
-  writeFileSync("public/sitemap.xml", sitemap(entries, areaPages));
+  writeFileSync("public/sitemap.xml", sitemap(entries, areaPages, Boolean(noidaCorp)));
   writeFileSync("public/robots.txt", ROBOTS);
   console.log(`make-venue-pages: wrote ${entries.length} venue pages: ${readdirSync("public/venues").filter((f) => f !== "index.html").join(", ")}`);
 }

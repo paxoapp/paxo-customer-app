@@ -8,7 +8,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { AREA_LINKS } from "../src/areaLinks.js";
-import { LANDING_LINKS, GUIDE_PATH } from "../src/seoLinks.js";
+import { LANDING_LINKS, GUIDE_PATH, NOIDA_CORPORATE_PATH } from "../src/seoLinks.js";
 
 const DIST = "dist";
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
@@ -155,6 +155,33 @@ for (const p of [...real].sort()) {
     need(!/banquet/i.test(h), "must not contain the word banquet");
     for (const c of LANDING_LINKS.slice(0, 3).map(([x]) => x)) need(read(c).includes(`href="${GUIDE_PATH}"`), `city page ${c} does not link to it`);
     need(venuesIndex.includes(`href="${GUIDE_PATH}"`), "shared footer (seen on /venues/) does not link to it");
+  }
+}
+
+// 3d. Noida corporate page: a real page, in the sitemap, with valid schema, linked from the Noida city page and the Delhi NCR corporate page,
+// showing no venue count (only the "Packages (N)" heading may show a count) and no "banquet".
+{
+  const p = NOIDA_CORPORATE_PATH;
+  const h = read(p);
+  const need = (ok, what) => ok || problems.push(`Noida corporate page ${p}: ${what}`);
+  need(h, "page file is missing");
+  if (h) {
+    add(p);
+    const main = (h.match(/<main>([\s\S]*?)<\/main>/) || [])[1] || "";
+    need(sm.includes(`<loc>https://www.mypaxo.in${p}</loc>`), "not in sitemap.xml");
+    need(h.includes(`<link rel="canonical" href="https://www.mypaxo.in${p}" />`), "canonical tag missing or wrong");
+    need(h.includes('<meta name="robots" content="index, follow, max-image-preview:large" />'), "robots meta missing or wrong");
+    need((h.match(/<h1>/g) || []).length === 1, "must have exactly one h1");
+    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    need(blocks.length === 2, "needs exactly 2 JSON-LD blocks (BreadcrumbList, FAQPage)");
+    for (const b of blocks) { try { JSON.parse(b); } catch { problems.push(`Noida corporate page ${p}: JSON-LD does not parse`); } }
+    need((h.match(/"@type":"Question"/g) || []).length === 6, "FAQ must have 6 questions");
+    need((h.match(/"@type":"ListItem"/g) || []).length === 2, "breadcrumb must have 2 items");
+    need(/<h2>Packages \(\d+\)<\/h2>/.test(main), 'missing the "Packages (N)" heading');
+    need(!/banquet/i.test(h), "must not contain the word banquet");
+    need(!/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(live\s+|noida\s+)?(venues?|restaurants?|clubs?)\b/i.test(main.replace(/<[^>]+>/g, " ")), "must not show a count of venues");
+    for (const l of ["/unlimited-food-and-drinks-packages-noida/", "/office-party-packages-delhi-ncr/", "/unlimited-drinks-packages-delhi-ncr/", "/non-alcoholic-party-packages-delhi-ncr/", GUIDE_PATH, "/refund", "/venues/"]) need(main.includes(`href="${l}"`), `missing link to ${l}`);
+    for (const c of ["/unlimited-food-and-drinks-packages-noida/", "/office-party-packages-delhi-ncr/"]) need(read(c).includes(`href="${p}"`), `${c} does not link to it`);
   }
 }
 

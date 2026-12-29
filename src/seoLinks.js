@@ -15,3 +15,8 @@ export const LANDING_LINKS = [
 // The guide is in the shared footer and in the "Related searches" block on the three city pages.
 export const GUIDE_PATH = "/unlimited-food-and-drinks-package-guide/";
 export const GUIDE_LINK_LABEL = "What does an unlimited package include?";
+
+// Corporate party page for Noida (built from the live Noida venues). Linked from the "Related searches" block on the Noida city page
+// and on the Delhi NCR corporate page.
+export const NOIDA_CORPORATE_PATH = "/corporate-party-places-noida/";
+export const NOIDA_CORPORATE_LABEL = "Corporate party places in Noida";
