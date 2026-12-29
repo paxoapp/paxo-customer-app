@@ -1093,7 +1093,7 @@ function corporatePageNoida(entries, areaPages = []) {
       const k = list.map(kinds);
       const all = (f) => k.every(f);
       let pk = "";
-      if (all((x) => x.drinks && x.nonAlc)) pk = list.length === 1 ? " It also has both drinks and non-alcoholic packages." : ` ${list.length === 2 ? "Both" : "All"} have packages with drinks and non-alcoholic packages, so a team can choose either.`;
+      if (all((x) => x.drinks && x.nonAlc)) pk = list.length === 1 ? " It also has both drinks and non-alcoholic packages." : " The venues here have drinks and non-alcoholic packages, so a team can choose either.";
       else pk = ` ${list.map((e, i) => `${e.v.name} has ${[k[i].drinks && "drinks", k[i].nonAlc && "non-alcoholic"].filter(Boolean).join(" and ")} packages`).join(". ")}.`;
       const ap = areaPages.find((a) => a.def.city === "Noida" && a.def.areaRe.test(area));
       const more = ap ? ` See all <a href="${ap.def.path}">${esc(area)} Noida packages</a>.` : "";
