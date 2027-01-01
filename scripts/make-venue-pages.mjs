@@ -317,7 +317,7 @@ const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const VENUE_SEO = {
   "the-sky-high-noida": {
     title: "The Sky High, Sector 98, Noida – Rooftop Party Packages",
-    desc: (from, c) => `The Sky High in Sector 98, Noida: rooftop dining and nightlife with city views, live music, DJ nights and karaoke. Unlimited food & drinks packages from ${from} per person.`,
+    desc: (from, c) => `The Sky High in Sector 98, Noida: rooftop dining and nightlife with city views, live music and DJ nights. Unlimited food & drinks from ${from} per person.`,
     about: (c) => [
       "The Sky High is a rooftop dining and nightlife venue on the 5th floor of Skymark One in Sector 98, Noida. It has panoramic city views, multi-cuisine food, signature cocktails, and spacious indoor and outdoor seating.",
       `The venue hosts live music, DJ nights and karaoke, so it suits groups who want a lively evening out. It can host up to ${c.cap} guests, and ${c.minHere}.`,
@@ -332,8 +332,8 @@ const VENUE_SEO = {
     alsoRest: (c) => ` is on the same floor of the same building. It is a restaurant and bar for up to ${c.otherCap} guests.`,
   },
   "limitless-luxe-noida": {
-    title: (c) => `Limitless Luxe, Sector 98, Noida – Party Packages for up to ${c.cap} Guests`,
-    desc: (from, c) => `Limitless Luxe in Sector 98, Noida: a restaurant and bar with signature cocktails and a wide whisky, gin, vodka and wine list, with space for up to ${c.cap} guests. Unlimited food & drinks packages from ${from} per person.`,
+    title: (c) => `Limitless Luxe, Noida – Party Packages for up to ${c.cap} Guests`,
+    desc: (from, c) => `Limitless Luxe in Sector 98, Noida: a restaurant and bar for up to ${c.cap} guests, with signature cocktails. Unlimited food & drinks from ${from} per person.`,
     about: (c) => [
       "Limitless Luxe is a restaurant and bar on the 5th floor of Skymark One in Sector 98, Noida. It serves signature cocktails and has a wide whisky, gin, vodka and wine list.",
       `With space for up to ${c.cap} guests, it can host large groups, such as a company party or a big celebration. ${cap1(c.minHere)}, and every package lists its liquor brands.`,
@@ -348,7 +348,7 @@ const VENUE_SEO = {
     alsoRest: (c) => ` is on the same floor of the same building. It is a rooftop dining and nightlife venue for up to ${c.otherCap} guests.`,
   },
   "upgrade-kitchen-and-bar-delhi": {
-    title: "Upgrade Kitchen & Bar, New Friends Colony, Delhi – Unlimited Food & Drinks",
+    title: "Upgrade Kitchen & Bar, Delhi – Unlimited Food & Drinks",
     desc: (from, c) => `Upgrade Kitchen & Bar in New Friends Colony, Delhi: unlimited food & drinks packages from ${from} per person, DJ included, for groups of ${c.groups}. Book on PAXO.`,
     about: (c) => [
       "Upgrade Kitchen & Bar is a bar and restaurant on the 1st floor of The India Mall in New Friends Colony, Delhi. Groups come for sharing platters, tandoori kebabs, wok favourites and a full bar, with a DJ keeping the energy up.",
@@ -362,7 +362,7 @@ const VENUE_SEO = {
     ],
   },
   "moets-since-1965-gurugram": {
-    title: "Moets Since 1965, Sector 70, Gurugram – Unlimited Food & Drinks",
+    title: "Moets Since 1965, Gurugram – Unlimited Food & Drinks",
     desc: (from, c) => `Moets Since 1965 at Elan Epic Mall, Sector 70, Gurugram: unlimited food & drinks packages from ${from} per person, for groups of ${c.groups}. Book on PAXO.`,
     about: (c) => [
       "Moets Since 1965 serves gourmet Indian and Chinese cuisine at Elan Epic Mall in Sector 70, Gurugram. Groups come for an unlimited spread of veg and non-veg starters, mains and desserts.",
@@ -376,8 +376,8 @@ const VENUE_SEO = {
     ],
   },
   "roohani-by-noiz-delhi": {
-    title: "Roohani By Noiz, Ansal Plaza, Delhi – Unlimited Food & Drinks",
-    desc: (from, c) => `Roohani By Noiz at Ansal Plaza, Andrews Ganj, Delhi: unlimited food & drinks packages from ${from} per person, all taxes included, for groups of ${c.groups}. Book on PAXO.`,
+    title: "Roohani By Noiz, Delhi – Unlimited Food & Drinks",
+    desc: (from, c) => `Roohani By Noiz at Ansal Plaza, Delhi: unlimited food & drinks packages from ${from} per person, all taxes included, for groups of ${c.groups}. Book on PAXO.`,
     about: (c) => [
       "Roohani By Noiz is a cafe and bar on the ground floor of Ansal Plaza in Andrews Ganj, Delhi. It has a full cocktail, spirits and food menu, and its packages give groups 3 hours of unlimited food and drinks.",
       `It takes parties of ${c.minG} up to ${c.cap} guests. Choose a Silver, Gold or Platinum package, and send one booking request on PAXO.`,
@@ -427,7 +427,12 @@ function venuePage(v, slug, capBySlug = {}) {
   const from = effectivePrice(pkgs[0]);
   const photos = (v.venue_images || []).map((i) => i.image_url).filter(Boolean).slice(0, 3);
   const place = [v.area, v.city].filter(Boolean).join(", ");
-  const title = `${v.name}, ${place} – Unlimited Food & Drinks`;
+  // Keep the title near 60 characters so Google does not cut it: drop the area (often a mall and a road), then the city.
+  const tail = " – Unlimited Food & Drinks";
+  const title =
+    [[v.name, v.area, v.city], [v.name, v.area], [v.name, v.city], [v.name]]
+      .map((parts) => parts.filter(Boolean).join(", ") + tail)
+      .find((t) => t.length <= 62) || `${v.name}${tail}`;
   const hasAlcohol = pkgs.some((p) => p.includes_alcohol);
   const desc = `${v.name} in ${place}: unlimited ${hasAlcohol ? "food & drinks" : "food"} packages from ${inr(from)} per person, with menus and liquor brands. Book on PAXO.`;
   const appLink = v.venue_view_code ? `${SITE}/v/${v.venue_view_code}` : `${SITE}/`;
@@ -1600,7 +1605,7 @@ const AREA_PAGES = [
     linkLabel: "Party places in Connaught Place",
     h1: "Party Places in Connaught Place, Delhi, with Unlimited Food & Drinks",
     title: "Connaught Place Party Packages – Food & Drinks, Delhi | PAXO",
-    desc: (c) => `Compare ${c.names} in Connaught Place, Delhi. Unlimited food & drinks packages from ${c.from} per person. Book on PAXO.`,
+    desc: (c) => `Compare ${c.names} in Connaught Place, Delhi. Unlimited food & drinks from ${c.from} per person. Book on PAXO.`,
     wa: "a party package in Connaught Place, Delhi",
     intro: (c) => [
       `PAXO lists these party venues in Connaught Place, Delhi: ${c.names}. ${c.vs.map(factSentence).join(" ")}`,
