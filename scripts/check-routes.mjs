@@ -205,4 +205,22 @@ if (problems.length) {
   console.error("check-routes: FAILED\n  " + problems.join("\n  "));
   process.exit(1);
 }
+// 5. Title and description length (warning only: a long one is cut off in search results but never blocks a deploy).
+{
+  const long = [];
+  for (const m of sm.matchAll(/<loc>https:\/\/www\.mypaxo\.in([^<]*)<\/loc>/g)) {
+    const path = m[1] || "/";
+    const file = path.endsWith("/") ? join(DIST, path, "index.html") : join(DIST, path + ".html");
+    const alt = join(DIST, path, "index.html");
+    const f = existsSync(file) ? file : existsSync(alt) ? alt : null;
+    if (!f) continue;
+    const h = readFileSync(f, "utf8");
+    const t = ((h.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "").replace(/&amp;/g, "&").trim();
+    const d = ((h.match(/<meta\s+name="description"\s+content="([\s\S]*?)"/) || [])[1] || "").replace(/&amp;/g, "&").trim();
+    if (t.length > 62) long.push(`title ${t.length}: ${path}`);
+    if (d.length > 160) long.push(`description ${d.length}: ${path}`);
+  }
+  if (long.length) console.warn("check-routes: WARNING, cut off in search results:\n  " + long.join("\n  "));
+}
+
 console.log(`check-routes: OK. ${real.size} real routes all resolve; ${areaPaths.length} area pages checked; made-up addresses 404; 404.html present.`);
